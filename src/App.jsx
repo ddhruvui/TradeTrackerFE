@@ -17,6 +17,7 @@ import { ExitPanel } from './components/ExitPanel.jsx';
 import { EditPanel } from './components/EditPanel.jsx';
 import { InvestmentPanel } from './components/InvestmentPanel.jsx';
 import { Toast } from './components/Toast.jsx';
+import { DreamPage } from './components/DreamPage.jsx';
 
 const FILTERS = [
   ['all', 'All'],
@@ -26,6 +27,8 @@ const FILTERS = [
 ];
 const FILTER_KEYS = FILTERS.map(([key]) => key);
 const TABS = ['open', 'closed'];
+const VIEWS = ['trades', 'dream'];
+const NAV = [...FILTERS, ['dream', 'Dream']];
 const PRICE_REFRESH_MS = 10 * 60_000;
 const isOpen = (trade) => trade.exitPrice == null;
 const isTyping = (el) => Boolean(el) && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -34,6 +37,7 @@ export default function App() {
   const today = useToday();
   const [term, setTerm] = useStoredChoice('trade-tracker:term', FILTER_KEYS);
   const [tab, setTab] = useStoredChoice('tradeTracker.tab', TABS);
+  const [view, setView] = useStoredChoice('tradeTracker.view', VIEWS);
   const [query, setQuery] = useState('');
   const [trades, setTrades] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -182,6 +186,7 @@ export default function App() {
   async function addTrade(input, { keepOpen }) {
     const trade = await api.create(input);
     if (!keepOpen) closePanel();
+    setView('trades');
     setTab('open');
     await load();
     const broker = brokerNames[trade.broker] ?? trade.broker;
@@ -347,9 +352,13 @@ export default function App() {
           <Segmented
             name="term-filter"
             label="Show terms"
-            options={FILTERS}
-            value={term}
-            onChange={setTerm}
+            options={NAV}
+            value={view === 'dream' ? 'dream' : term}
+            onChange={(key) => {
+              if (key === 'dream') return setView('dream');
+              setView('trades');
+              setTerm(key);
+            }}
             className="term-filter"
           />
           <button type="button" className="btn btn--primary new-trade-btn" onClick={openNew}>
@@ -360,6 +369,9 @@ export default function App() {
         </div>
       </header>
 
+      {view === 'dream' ? (
+        <DreamPage />
+      ) : (
       <main className="main">
         {status === 'error' && <ErrorBanner message={loadError} onRetry={retry} />}
 
@@ -445,11 +457,14 @@ export default function App() {
           </div>
         </section>
       </main>
+      )}
 
-      <button type="button" className="fab" onClick={openNew}>
-        <PlusIcon size={18} />
-        New trade
-      </button>
+      {view !== 'dream' && (
+        <button type="button" className="fab" onClick={openNew}>
+          <PlusIcon size={18} />
+          New trade
+        </button>
+      )}
 
       {panel?.type === 'new' && (
         <NewTradePanel
