@@ -46,7 +46,7 @@ export async function seedSample(request) {
       { exitPrice: 181.5, exitDate: '2026-11-06', margin: 11.75 },
     ),
     closed(
-      { symbol: 'AAPL', side: 'buy', term: 'long', broker: 'V', quantity: 15, entryPrice: 228.4, entryDate: '2026-07-14' },
+      { symbol: 'AAPL', side: 'buy', term: 'long', broker: 'F', quantity: 15, entryPrice: 228.4, entryDate: '2026-07-14' },
       { exitPrice: 251.1, exitDate: '2026-11-04', margin: 65.1 },
     ),
     closed(
@@ -54,7 +54,7 @@ export async function seedSample(request) {
       { exitPrice: 455.25, exitDate: '2026-10-31', margin: 2.95 },
     ),
     closed(
-      { symbol: 'COST', side: 'buy', term: 'mid', broker: 'V', quantity: 4, entryPrice: 915, entryDate: '2026-09-08' },
+      { symbol: 'COST', side: 'buy', term: 'mid', broker: 'F', quantity: 4, entryPrice: 915, entryDate: '2026-09-08' },
       { exitPrice: 948.3, exitDate: '2026-09-29', margin: 13.42 },
     ).then(({ closed: cost }) => api.patch(request, `/trades/${cost.id}`, { pnlOverride: 119.4 })),
     // AMD: 30 shorted Oct 20; 10 bought back Oct 30 paying 10/30 of $13.87; 20 still open.
@@ -63,7 +63,7 @@ export async function seedSample(request) {
       { quantity: 10, exitPrice: 244.8, exitDate: '2026-10-30', margin: 4.63 },
     ),
     add({ symbol: 'AMD', side: 'short', term: 'mid', broker: 'ML', quantity: 10, entryPrice: 248.6, entryDate: '2026-10-28' }),
-    add({ symbol: 'MSFT', side: 'buy', term: 'long', broker: 'V', quantity: 12, entryPrice: 498.4, entryDate: '2026-09-15' }),
+    add({ symbol: 'MSFT', side: 'buy', term: 'long', broker: 'F', quantity: 12, entryPrice: 498.4, entryDate: '2026-09-15' }),
     add({ symbol: 'NVDA', side: 'buy', term: 'short', broker: 'R', quantity: 60, entryPrice: 186.4, entryDate: '2026-11-02' }),
     add({ symbol: 'NVDA', side: 'buy', term: 'short', broker: 'R', quantity: 25, entryPrice: 191.75, entryDate: '2026-11-06' }),
     add({ symbol: 'PLTR', side: 'buy', term: 'short', broker: 'R', quantity: 40, entryPrice: 182.35, entryDate: '2026-11-03' }),
