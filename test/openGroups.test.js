@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupOpenTrades, lastVsBreakEven, targetPrices, targetReached } from '../src/openGroups.js';
+import { closeAllToday, groupOpenTrades, lastVsBreakEven, targetPrices, targetReached } from '../src/openGroups.js';
 
 const today = '2026-10-19';
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} ≉ ${expected}`);
@@ -124,4 +124,28 @@ test('for a short, a last price below break-even is ahead', () => {
 test('at break-even it is neither ahead nor behind, and no last price gives nothing', () => {
   assert.deepEqual(lastVsBreakEven('buy', 100, 100), { pct: 0, ahead: null });
   assert.equal(lastVsBreakEven('buy', 100, undefined), null);
+});
+
+const pos = (symbol, side, shares, finalAvg) => ({ symbol, side, shares, finalAvg });
+
+test('closing everything today sums each position against its exact break-even', () => {
+  const groups = [
+    pos('AAPL', 'buy', 40, 115.0125), // shown as $115.02; 40 × 118.50 − 4600.50 = 139.50
+    pos('TSLA', 'short', 5, 198), // 990 − 5 × 190 = 40
+    pos('NVDA', 'buy', 2, 50), // no last price
+  ];
+  assert.deepEqual(closeAllToday(groups, { AAPL: 118.5, TSLA: 190 }), { pnl: 179.5, priced: 2, unpriced: 1 });
+});
+
+test('closing everything today can be a loss, and is zero with nothing priced', () => {
+  const groups = [pos('TSLA', 'short', 3, 100)];
+  assert.deepEqual(closeAllToday(groups, { TSLA: 101.25 }), { pnl: -3.75, priced: 1, unpriced: 0 });
+  assert.deepEqual(closeAllToday(groups, {}), { pnl: 0, priced: 0, unpriced: 1 });
+  assert.deepEqual(closeAllToday([], {}), { pnl: 0, priced: 0, unpriced: 0 });
+});
+
+test('closing everything today uses the margin to date from grouped lots', () => {
+  // 10 sh at $100 for 1 day: margin ROUNDUP(1000 × 6 / 36000, 2) = $0.17, so break-even is $100.017.
+  const groups = groupOpenTrades([lot('AAPL', 'buy', 10, 100, today)], today);
+  assert.deepEqual(closeAllToday(groups, { AAPL: 101 }), { pnl: 9.83, priced: 1, unpriced: 0 });
 });

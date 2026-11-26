@@ -16,10 +16,61 @@ function Skeleton() {
   );
 }
 
+function positions(n) {
+  return n === 1 ? '1 open position' : `${n} open positions`;
+}
+
+// First card: what closing every open position in this term at its last price today
+// would make (worked out here from break-even and last price; nothing is realized).
+// `closeAll` is { pnl, priced, unpriced } from closeAllToday; with it, the overall
+// realized profit plus this.
+function CloseAllCard({ closeAll, summary, failed, ready }) {
+  const { pnl, priced, unpriced } = closeAll;
+  const pctOfInvested = summary?.invested > 0 ? (pnl * 100) / summary.invested : null;
+  const withRealized = summary?.overall ? summary.overall.pnl + pnl : null;
+  return (
+    <article className="stat stat--close-all">
+      <div>
+        <h3 className="stat__label">If closed today</h3>
+        <p className="stat__range">Every open position at its last price</p>
+      </div>
+      {!ready ? (
+        failed ? (
+          <>
+            <p className="stat__value tone-flat">—</p>
+            <p className="stat__foot">Unavailable</p>
+          </>
+        ) : (
+          <Skeleton />
+        )
+      ) : (
+        <>
+          <p className={`stat__value tone-${tone(pnl)}`}>{signedMoney(pnl)}</p>
+          {pctOfInvested != null && priced > 0 && (
+            <p className="stat__share">
+              <span className={`pct-chip tone-${tone(pctOfInvested)}`}>{pctArrow(pctOfInvested)}</span>
+              <span className="stat__share-text">of invested</span>
+            </p>
+          )}
+          <p className="stat__foot">
+            {priced + unpriced === 0 ? 'No open positions' : positions(priced)}
+            {unpriced > 0 && ` · ${unpriced} without a last price`}
+          </p>
+          {withRealized != null && priced > 0 && (
+            <p className="stat__foot" title="Overall realized profit plus closing everything today">
+              Overall then <strong className={`num tone-${tone(withRealized)}`}>{signedMoney(withRealized)}</strong>
+            </p>
+          )}
+        </>
+      )}
+    </article>
+  );
+}
+
 // The four realized-profit totals worked out by the backend (/api/summary), each also
-// as a share of the amount invested. `summary` is null until the first load finishes;
-// `failed` means it couldn't load.
-export function SummaryStrip({ summary, today, failed }) {
+// as a share of the amount invested, after a card for closing everything today.
+// `summary` is null until the first load finishes; `failed` means it couldn't load.
+export function SummaryStrip({ summary, today, failed, closeAll }) {
   const periods = [
     {
       key: 'week',
@@ -36,6 +87,7 @@ export function SummaryStrip({ summary, today, failed }) {
   ];
   return (
     <div className="summary">
+      <CloseAllCard closeAll={closeAll} summary={summary} failed={failed} ready={Boolean(summary)} />
       {periods.map(({ key, label, range }) => {
         const period = summary?.[key];
         return (
@@ -68,7 +120,6 @@ export function SummaryStrip({ summary, today, failed }) {
           </article>
         );
       })}
-
     </div>
   );
 }

@@ -38,10 +38,10 @@ test('T03 the term filter narrows totals and lists, and is remembered', async ({
   await expect(page.locator('.pos .ticker')).toHaveText(['AMD']);
 });
 
-test('T04 the invested amount saves, and there is no fifth card', async ({ page, request }) => {
+test('T04 the invested amount saves, and there is no sixth card', async ({ page, request }) => {
   await api.patch(request, '/investment', { amount: 0 });
   await openApp(page);
-  await expect(page.locator('.stat')).toHaveCount(4);
+  await expect(page.locator('.stat')).toHaveCount(5);
   await invested(page).getByRole('button', { name: 'Set amount' }).click();
   const dialog = page.getByRole('dialog', { name: 'Invested amount' });
   await dialog.getByLabel('Invested').fill('40000');

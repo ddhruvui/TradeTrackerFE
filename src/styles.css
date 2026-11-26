@@ -669,7 +669,7 @@ button.tag:hover {
 
 .summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -727,17 +727,21 @@ button.tag:hover {
   border-right: 0;
 }
 
-/* Narrower screens: two by two. */
+/* Narrower screens: the close-all card across the top, then two by two. */
 @media (max-width: 1100px) and (min-width: 641px) {
   .summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .stat:nth-child(2n) {
+  .stat--close-all {
+    grid-column: 1 / -1;
+  }
+
+  .stat:nth-child(2n + 1) {
     border-right: 0;
   }
 
-  .stat:nth-child(-n + 2) {
+  .stat:nth-child(-n + 3) {
     border-bottom: 1px solid var(--line);
   }
 }
@@ -2415,6 +2419,10 @@ button.tag:hover {
     background: none;
     box-shadow: none;
     overflow: visible;
+  }
+
+  .stat--close-all {
+    grid-column: 1 / -1;
   }
 
   .stat {

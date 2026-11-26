@@ -86,3 +86,26 @@ export function targetPrices(side, finalAvg) {
     return { label: `${TARGET_PCTS.length - i}x`, pct, price: cents / 100 };
   });
 }
+
+// What closing every open position at its last price today would make: for a buy,
+// shares × last price − (cost + margin); for a short, (proceeds − margin) − shares × last
+// price. That's shares × (last − break-even), or (break-even − last) for a short, with
+// the exact break-even rather than the one rounded up for display. Positions without a
+// last price are left out and counted in `unpriced`. Worked out in whole cents.
+export function closeAllToday(groups, lastPrices = {}) {
+  let cents = 0;
+  let priced = 0;
+  let unpriced = 0;
+  for (const group of groups) {
+    const last = lastPrices[group.symbol];
+    if (!Number.isFinite(last)) {
+      unpriced += 1;
+      continue;
+    }
+    const atLast = Math.round(group.shares * last * 100);
+    const breakEven = Math.round(group.shares * group.finalAvg * 100);
+    cents += group.side === 'short' ? breakEven - atLast : atLast - breakEven;
+    priced += 1;
+  }
+  return { pnl: cents / 100, priced, unpriced };
+}
