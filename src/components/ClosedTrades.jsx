@@ -77,7 +77,7 @@ function ClosedRow({ trade, today, brokerNames, shareTitle, popover, onPopover, 
           </span>
         )}
       </div>
-      <div role="cell" className="cell cell--num closed-row__share" title={share == null ? 'Set your invested amounts to see this' : shareTitle}>
+      <div role="cell" className="cell cell--num closed-row__share" title={share == null ? 'Set your invested amount to see this' : shareTitle}>
         {share == null ? <span className="tone-flat">—</span> : <span className={`tone-${tone(share)}`} style={{ fontWeight: 600 }}>{pctArrow(share)}</span>}
       </div>
       <p role="cell" className="closed-row__dates">
@@ -180,7 +180,7 @@ export function ClosedTrades({ trades, today, shareTitle, brokerNames, sort, onS
       <div className="list__footnote">
         <InfoIcon />
         <p>
-          Return is on the trade’s cost (shares × entry). Of invested uses the term you’re viewing. A partial exit
+          Return is on the trade’s cost (shares × entry). Of invested is its share of the amount invested. A partial exit
           shows the share of margin it paid.
         </p>
       </div>

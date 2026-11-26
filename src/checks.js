@@ -32,13 +32,9 @@ export function exitProblems(lot, { quantity, exitPrice, exitDate, margin }, tod
   return problems;
 }
 
-export function investmentProblems(amounts) {
-  const problems = {};
-  for (const [term, value] of Object.entries(amounts)) {
-    if (value !== '' && !(isNumber(value) && Number(value) >= 0)) problems[term] = 'Must be $0 or more.';
-  }
-  return problems;
-}
+// The invested amount: $0 or more; empty means $0. '' when it's fine.
+export const investmentProblem = (value) =>
+  value === '' || (isNumber(value) && Number(value) >= 0) ? '' : 'Must be $0 or more.';
 
 // New trades start on the term being viewed, so they show up in the list.
 export const defaultTerm = (filter) => (filter === 'all' ? 'short' : filter);

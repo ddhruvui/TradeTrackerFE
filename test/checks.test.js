@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultTerm, exitProblems, investmentProblems, newTradeProblems } from '../src/checks.js';
+import { defaultTerm, exitProblems, investmentProblem, newTradeProblems } from '../src/checks.js';
 
 test('an empty new trade flags each field, in form order', () => {
   const problems = newTradeProblems({ symbol: ' ', quantity: '', entryPrice: '0', entryDate: '' });
@@ -32,8 +32,11 @@ test('an exit can’t take more shares than the lot has, or go before the entry 
   assert.equal(exitProblems(lot, { ...ok, exitDate: '2026-11-10' }, '2026-11-09').exitDate, 'The date can’t be in the future.');
 });
 
-test('invested amounts must be $0 or more; empty means $0', () => {
-  assert.deepEqual(investmentProblems({ short: '10000', mid: '', long: '-5' }), { long: 'Must be $0 or more.' });
+test('the invested amount must be $0 or more; empty means $0', () => {
+  assert.equal(investmentProblem('40000'), '');
+  assert.equal(investmentProblem(''), '');
+  assert.equal(investmentProblem('-5'), 'Must be $0 or more.');
+  assert.equal(investmentProblem('lots'), 'Must be $0 or more.');
 });
 
 test('new trades start on the term being viewed', () => {

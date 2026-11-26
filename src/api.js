@@ -37,12 +37,12 @@ export const api = {
   // The backend sorts, filters and works out each closed trade's profit.
   list: (term) => request(`/trades?${query({ term })}`),
   // Realized totals for this week, month, year and overall, on the viewer's calendar,
-  // plus the investment behind the view and each total as a share of it.
+  // plus the amount invested and each total as a share of it.
   summary: (term, today) => request(`/summary?${query({ term, today })}`),
   // Each stock's last price, from the LastPrice database: { uploadedAt, prices: { NVDA: 163.44 } }.
   prices: () => request('/prices'),
-  // The amount invested in each term: { short, mid, long } (All is their sum).
-  saveInvestment: (amounts) => request('/investment', { method: 'PATCH', body: amounts }),
+  // The one amount invested across every term.
+  saveInvestment: (amount) => request('/investment', { method: 'PATCH', body: { amount } }),
   create: (trade) => request('/trades', { method: 'POST', body: trade }),
   update: (id, changes) => request(`/trades/${id}`, { method: 'PATCH', body: changes }),
   exit: (id, exit) => request(`/trades/${id}/exit`, { method: 'POST', body: exit }),

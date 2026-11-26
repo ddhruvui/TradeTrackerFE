@@ -230,11 +230,11 @@ export default function App() {
     notify(`Deleted the ${trade.symbol} transaction`);
   }
 
-  async function saveInvestment(amounts) {
-    await api.saveInvestment(amounts);
+  async function saveInvestment(amount) {
+    await api.saveInvestment(amount);
     closePanel();
     await load();
-    notify('Saved your invested amounts');
+    notify('Saved your invested amount');
   }
 
   // The panel's subject, looked up fresh so it follows reloads.
@@ -311,7 +311,7 @@ export default function App() {
       <ClosedTrades
         trades={closedShown}
         today={today}
-        shareTitle={`Share of the ${term === 'all' ? 'total' : TERM_LABELS[term].toLowerCase()} investment (${money(summary?.invested ?? 0)})`}
+        shareTitle={`Share of the amount invested (${money(summary?.invested ?? 0)})`}
         brokerNames={brokerNames}
         sort={closedSort}
         onSort={setClosedSort}
@@ -389,14 +389,16 @@ export default function App() {
                 </span>
               )}
             </span>
+            {summary && (
+              <span className="section-head__invested">
+                Invested <strong className="num">{money(summary.invested ?? 0)}</strong>
+                <button type="button" className="link-btn" onClick={() => openPanel({ type: 'investment' })}>
+                  {summary.invested > 0 ? 'Edit' : 'Set amount'}
+                </button>
+              </span>
+            )}
           </div>
-          <SummaryStrip
-            summary={summary}
-            today={today}
-            term={term}
-            failed={status === 'error'}
-            onEditInvestment={() => openPanel({ type: 'investment' })}
-          />
+          <SummaryStrip summary={summary} today={today} failed={status === 'error'} />
         </section>
 
         <section className="board" aria-label="Trades">
@@ -505,7 +507,7 @@ export default function App() {
         />
       )}
       {panel?.type === 'investment' && summary && (
-        <InvestmentPanel investment={summary.investment} onSave={saveInvestment} onClose={closePanel} />
+        <InvestmentPanel invested={summary.invested} onSave={saveInvestment} onClose={closePanel} />
       )}
       <Toast toast={toast} onDone={clearToast} />
     </>

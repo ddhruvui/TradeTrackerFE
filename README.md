@@ -1,6 +1,6 @@
 # Trade Tracker
 
-The React dashboard for Trade Tracker. It leads with realized profit for this week (Friday to Thursday), this month, this year and overall, then lists your open positions and closed trades on two tabs. Every action opens in one side panel (a bottom sheet on phones): **New trade** (the header button, or press **N**), **Sell** / **Buy back** on a position (fully or partly), **Edit** on a lot or a closed trade, and **Edit amounts** for what you've invested. The term filter in the header narrows everything, and new trades start on the term you're viewing.
+The React dashboard for Trade Tracker. It leads with realized profit for this week (Friday to Thursday), this month, this year and overall, then lists your open positions and closed trades on two tabs. Every action opens in one side panel (a bottom sheet on phones): **New trade** (the header button, or press **N**), **Sell** / **Buy back** on a position (fully or partly), **Edit** on a lot or a closed trade, and **Edit** next to the invested amount in the Realized profit heading. The term filter in the header narrows everything, and new trades start on the term you're viewing.
 
 It needs the API from [TradeTrackerBE](https://github.com/ddhruvui/TradeTrackerBE) running.
 
@@ -42,7 +42,7 @@ The dashboard is a static site that calls the API on Vercel directly.
 
 The backend does all the profit math: `/api/summary` returns the four totals for the viewer's date and term, and `/api/trades` returns the trades sorted and filtered, with each closed trade's profit, return % and days held. The page reloads both after every change.
 
-The amount invested in each term is set from the **Invested** card at the end of the totals; All is their sum, and the card shows the split. Each total and each closed trade (in the **Of invested** column) also shows its profit as ↑/↓ % of the investment behind the selected view: that term's amount, or the total under All.
+One amount is invested across every term, set from **Invested … Edit** at the end of the Realized profit heading. Each total and each closed trade (in the **Of invested** column) also shows its profit as ↑/↓ % of that amount, whichever term you're viewing.
 
 Fractional shares and approximate prices can leave a calculated profit a little off, so a closed trade's Edit panel has **Use my broker's figure**: switch it on and type your broker's final profit or loss, which then counts everywhere. The list marks such trades "edited"; the chip opens the calculated amount next to yours.
 
@@ -70,7 +70,7 @@ src/
   format.js            money, percent and date formatting
   components/
     Panel.jsx          the side panel / bottom sheet every action opens in
-    SummaryStrip.jsx   realized-profit totals and the Invested card
+    SummaryStrip.jsx   the four realized-profit totals
     OpenPositions.jsx  open positions and their lots
     ClosedTrades.jsx   closed trades, grouped by month
     NewTradePanel.jsx, ExitPanel.jsx, EditPanel.jsx, InvestmentPanel.jsx

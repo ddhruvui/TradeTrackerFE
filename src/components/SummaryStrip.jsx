@@ -1,5 +1,4 @@
-import { TERM_LABELS, TERMS } from '../labels.js';
-import { fullDate, money, monthYear, pctArrow, signedMoney, weekdayDate, wholeMoney } from '../format.js';
+import { fullDate, money, monthYear, pctArrow, signedMoney, weekdayDate } from '../format.js';
 
 const tone = (n) => (n > 0 ? 'gain' : n < 0 ? 'loss' : 'flat');
 
@@ -18,9 +17,9 @@ function Skeleton() {
 }
 
 // The four realized-profit totals worked out by the backend (/api/summary), each also
-// as a share of the money invested in the view, plus the Invested amounts with their
-// split. `summary` is null until the first load finishes; `failed` means it couldn't load.
-export function SummaryStrip({ summary, today, term, failed, onEditInvestment }) {
+// as a share of the amount invested. `summary` is null until the first load finishes;
+// `failed` means it couldn't load.
+export function SummaryStrip({ summary, today, failed }) {
   const periods = [
     {
       key: 'week',
@@ -35,11 +34,6 @@ export function SummaryStrip({ summary, today, term, failed, onEditInvestment })
       range: summary?.firstDate ? `Since ${fullDate(summary.firstDate)}` : 'All time',
     },
   ];
-  // investment can be missing while an older API is still deployed
-  const investment = summary?.investment;
-  const total = investment?.all ?? 0;
-  const invested = summary?.invested ?? 0;
-
   return (
     <div className="summary">
       {periods.map(({ key, label, range }) => {
@@ -75,55 +69,6 @@ export function SummaryStrip({ summary, today, term, failed, onEditInvestment })
         );
       })}
 
-      <article className="stat stat--invested">
-        <div className="stat__top">
-          <div>
-            <h3 className="stat__label">Invested</h3>
-            <p className="stat__range">{term === 'all' ? 'All terms' : TERM_LABELS[term]}</p>
-          </div>
-          {summary && (
-            <button type="button" className="link-btn" onClick={onEditInvestment}>
-              {total > 0 ? 'Edit amounts' : 'Set amounts'}
-            </button>
-          )}
-        </div>
-        {summary ? (
-          invested > 0 || total > 0 ? (
-            <>
-              <p className="stat__amount">{money(invested)}</p>
-              {total > 0 && (
-                <>
-                  <div
-                    className="alloc"
-                    role="img"
-                    aria-label={TERMS.map((t) => `${TERM_LABELS[t]} ${Math.round((investment[t] / total) * 100)}%`).join(', ')}
-                  >
-                    {TERMS.map((t) => (
-                      <span key={t} style={{ flex: investment[t] }} />
-                    ))}
-                  </div>
-                  <p className="alloc-legend">
-                    {TERMS.map((t, i) => (
-                      <span key={t}>
-                        <i className={`swatch swatch--${i + 1}`} />
-                        {TERM_LABELS[t].replace(' term', '')} {wholeMoney(investment[t])}
-                      </span>
-                    ))}
-                  </p>
-                </>
-              )}
-            </>
-          ) : (
-            <p className="stat__foot">
-              No investment set. Set it to see profit as a share of it.
-            </p>
-          )
-        ) : failed ? (
-          <p className="stat__foot">Unavailable</p>
-        ) : (
-          <Skeleton />
-        )}
-      </article>
     </div>
   );
 }

@@ -26,7 +26,7 @@ export async function resetDb(request) {
   if (!info.testDb) throw new Error('The e2e API is not on the test database; refusing to clear it.');
   const trades = await api.trades(request);
   await Promise.all(trades.map((t) => call(request, 'DELETE', `/trades/${t.id}`)));
-  await api.patch(request, '/investment', { short: 0, mid: 0, long: 0 });
+  await api.patch(request, '/investment', { amount: 0 });
 }
 
 // The redesign's sample data: five open positions (seven lots) and five closed trades,
@@ -40,7 +40,7 @@ export async function seedSample(request) {
     return exit(trade.id, e);
   };
   await Promise.all([
-    api.patch(request, '/investment', { short: 10000, mid: 10000, long: 20000 }),
+    api.patch(request, '/investment', { amount: 40000 }),
     closed(
       { symbol: 'NVDA', side: 'buy', term: 'short', broker: 'R', quantity: 50, entryPrice: 176.2, entryDate: '2026-10-30' },
       { exitPrice: 181.5, exitDate: '2026-11-06', margin: 11.75 },
