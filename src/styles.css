@@ -2593,9 +2593,19 @@ button.tag:hover {
 
 /* Dream page */
 
+.dream-tax {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .dream-inputs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 200px));
+  grid-template-columns: repeat(5, minmax(0, 200px));
   gap: 16px;
 }
 
@@ -2644,8 +2654,18 @@ button.tag:hover {
   border-bottom: 0;
 }
 
+/* A shade darker than the app’s --hover, most of the way to the line color, so the hovered
+   row and column stand out in the big grid (in both themes). */
+.dream-table {
+  --dream-hover: color-mix(in srgb, var(--hover) 30%, var(--line));
+}
+
 .dream-table tbody tr:hover {
-  background: var(--hover);
+  background: var(--dream-hover);
+}
+
+.dream-table .is-col-hover:not(.is-picked) {
+  background: var(--dream-hover);
 }
 
 .dream-table .is-picked {
