@@ -2691,3 +2691,27 @@ button.tag:hover {
 .dream-table .is-picked .dream-gain {
   color: var(--gain);
 }
+
+/* Profit per share input with its $ / % toggle beside it. */
+.dream-profit {
+  display: flex;
+  gap: 6px;
+}
+
+.dream-profit .input-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.dream-profit .seg {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+.dream-profit .seg__opt span {
+  padding: 0 10px;
+}
+
+.dream-profit .input-wrap--pct .input {
+  padding-left: 32px;
+}

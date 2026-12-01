@@ -1,9 +1,14 @@
 import { useState } from 'react';
-import { DREAM_DAYS, DREAM_PROFITS, dreamBalance } from '../dream.js';
+import { DREAM_DAYS, DREAM_PROFITS, dreamBalance, dreamPctAmount } from '../dream.js';
 import { money, pct2, price, qty } from '../format.js';
-import { Field, MoneyInput } from './Controls.jsx';
+import { Field, MoneyInput, Segmented } from './Controls.jsx';
 
 const AFTER_TAX_KEEP = 0.6;
+
+const PROFIT_MODES = [
+  ['usd', '$', 'Profit per share in dollars'],
+  ['pct', '%', 'Profit per day in percent'],
+];
 
 const toNumber = (text) => {
   const n = Number(text);
@@ -22,6 +27,9 @@ export function DreamPage() {
   const [hoverCol, setHoverCol] = useState(null);
   // After tax: only the gain is taxed, and 60% of it is kept.
   const [afterTax, setAfterTax] = useState(false);
+  // $: profit per share in dollars. %: the position grows by that percent a day.
+  const [profitMode, setProfitMode] = useState('usd');
+  const isPct = profitMode === 'pct';
 
   const inv = toNumber(investment);
   const cost = toNumber(shareCost);
@@ -46,6 +54,8 @@ export function DreamPage() {
     [isPicked(p) || d === pickedDays ? 'is-picked' : '', p === hoverCol ? 'is-col-hover' : '']
       .filter(Boolean)
       .join(' ') || undefined;
+  const amountFor = (p, d) => (isPct ? dreamPctAmount(inv, p, d, lev) : dreamBalance(inv, cost, p, d, lev));
+  const profitLabel = (p) => (isPct ? pct2(p) : price(p));
   const shown = (balance) => (afterTax ? (balance - inv) * AFTER_TAX_KEEP + inv : balance);
 
   return (
@@ -54,7 +64,9 @@ export function DreamPage() {
         <div className="section-head">
           <h2 id="dream-title">Dream</h2>
           <span className="section-head__sub">
-            Each day: round((balance × {lev} ÷ share cost) × profit per share) added to the balance; the sum is the next day’s balance
+            {isPct
+              ? `Each day: balance × ${lev} × profit% added to the balance; amount = investment × (1 + ${lev} × profit% ÷ 100)^days`
+              : `Each day: round((balance × ${lev} ÷ share cost) × profit per share) added to the balance; the sum is the next day’s balance`}
             {afterTax && '. After tax: 60% of the gain is kept'}
           </span>
           <div className="dream-tax">
@@ -91,11 +103,39 @@ export function DreamPage() {
               />
             </div>
           </Field>
-          <Field id="dream-cost" label="Share cost">
+          <Field id="dream-cost" label="Share cost" help={isPct ? 'Not used for %' : undefined}>
             <MoneyInput id="dream-cost" value={shareCost} onChange={setShareCost} />
           </Field>
           <Field id="dream-profit" label="Profit per share">
-            <MoneyInput id="dream-profit" value={profit} onChange={setProfit} step="0.01" />
+            <div className="dream-profit">
+              {isPct ? (
+                <div className="input-wrap input-wrap--pct">
+                  <span className="input-wrap__prefix" aria-hidden="true">
+                    %
+                  </span>
+                  <input
+                    id="dream-profit"
+                    className="input"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    value={profit}
+                    onChange={(e) => setProfit(e.target.value)}
+                  />
+                </div>
+              ) : (
+                <MoneyInput id="dream-profit" value={profit} onChange={setProfit} step="0.01" />
+              )}
+              <Segmented
+                name="dream-profit-mode"
+                label="Profit per share in"
+                className="seg--tall"
+                options={PROFIT_MODES}
+                value={profitMode}
+                onChange={setProfitMode}
+              />
+            </div>
           </Field>
           <Field id="dream-days" label="Days">
             <input
@@ -111,7 +151,17 @@ export function DreamPage() {
           </Field>
         </div>
         <p className="dream-note num">
-          Day 1: {qty(shares)} shares × {money(perShare)} = <strong>{money(shares * perShare)}</strong> → {money(dreamBalance(inv, cost, perShare, 1, lev))}
+          {isPct ? (
+            <>
+              Day 1: {money(inv * lev)} × {pct2(perShare)} = <strong>{money(dreamPctAmount(inv, perShare, 1, lev) - inv)}</strong> →{' '}
+              {money(dreamPctAmount(inv, perShare, 1, lev))}
+            </>
+          ) : (
+            <>
+              Day 1: {qty(shares)} shares × {money(perShare)} = <strong>{money(shares * perShare)}</strong> →{' '}
+              {money(dreamBalance(inv, cost, perShare, 1, lev))}
+            </>
+          )}
         </p>
       </section>
 
@@ -126,7 +176,7 @@ export function DreamPage() {
                 </th>
                 {profits.map((p) => (
                   <th key={p} scope="col" className={cellClass(p)} onMouseEnter={() => setHoverCol(p)}>
-                    {price(p)}
+                    {profitLabel(p)}
                   </th>
                 ))}
               </tr>
@@ -142,7 +192,7 @@ export function DreamPage() {
                     {d}
                   </th>
                   {profits.map((p) => {
-                    const balance = shown(dreamBalance(inv, cost, p, d, lev));
+                    const balance = shown(amountFor(p, d));
                     return (
                       <td key={p} className={cellClass(p, d)} onMouseEnter={() => setHoverCol(p)}>
                         {money(balance)}
