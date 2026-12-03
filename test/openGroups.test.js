@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { closeAllToday, groupOpenTrades, lastVsBreakEven, targetPrices, targetReached } from '../src/openGroups.js';
+import {
+  closeAllToday,
+  groupOpenTrades,
+  investedRatio,
+  lastVsBreakEven,
+  openInvested,
+  targetPrices,
+  targetReached,
+} from '../src/openGroups.js';
 
 const today = '2026-10-19';
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} ≉ ${expected}`);
@@ -148,4 +156,22 @@ test('closing everything today uses the margin to date from grouped lots', () =>
   // 10 sh at $100 for 1 day: margin ROUNDUP(1000 × 6 / 36000, 2) = $0.17, so break-even is $100.017.
   const groups = groupOpenTrades([lot('AAPL', 'buy', 10, 100, today)], today);
   assert.deepEqual(closeAllToday(groups, { AAPL: 101 }), { pnl: 9.83, priced: 1, unpriced: 0 });
+});
+
+test('money in open positions is shares × average entry over every position', () => {
+  const groups = [
+    { symbol: 'AAPL', side: 'buy', shares: 40, avgValue: 115.0125 }, // 4600.50
+    { symbol: 'TSLA', side: 'short', shares: 5, avgValue: 198 }, // 990
+  ];
+  assert.equal(openInvested(groups), 5590.5);
+  assert.equal(openInvested([]), 0);
+});
+
+test('open positions against the amount invested: 1.25× to 1.5× is in range', () => {
+  assert.deepEqual(investedRatio(13000, 10000), { ratio: 1.3, inRange: true, adjust: 0 });
+  assert.deepEqual(investedRatio(12500, 10000), { ratio: 1.25, inRange: true, adjust: 0 });
+  assert.deepEqual(investedRatio(15000, 10000), { ratio: 1.5, inRange: true, adjust: 0 });
+  assert.deepEqual(investedRatio(10000, 10000), { ratio: 1, inRange: false, adjust: 2500 });
+  assert.deepEqual(investedRatio(16000, 10000), { ratio: 1.6, inRange: false, adjust: -1000 });
+  assert.equal(investedRatio(5000, 0), null);
 });

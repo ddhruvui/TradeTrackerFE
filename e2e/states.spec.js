@@ -6,7 +6,7 @@ test('T31 when the API is down: one banner, Unavailable totals, and the badge st
   await page.route('**/api/**', (route) => route.fulfill({ status: 502, body: '' }));
   await page.reload();
   await expect(page.getByRole('alert').filter({ hasText: 'Can’t load your trades' })).toBeVisible();
-  await expect(page.locator('.stat').getByText('Unavailable', { exact: true })).toHaveCount(4);
+  await expect(page.locator('.stat').getByText('Unavailable', { exact: true })).toHaveCount(5);
   await expect(page.getByText('Test database', { exact: true })).toBeVisible();
 
   await page.unroute('**/api/**');

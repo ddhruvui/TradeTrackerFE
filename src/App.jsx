@@ -3,7 +3,7 @@ import { api } from './api.js';
 import { fullTime, longDate, money, price, qty, signedMoney, stampTime } from './format.js';
 import { useRefreshEvery, useStoredChoice, useStoredJson, useStoredSet, useToday } from './hooks.js';
 import { TERM_LABELS, TERM_NAMES } from './labels.js';
-import { closeAllToday, groupOpenTrades } from './openGroups.js';
+import { closeAllToday, groupOpenTrades, openInvested } from './openGroups.js';
 import { sortOpenGroups, sortTrades } from './sortTrades.js';
 import { closedTotals } from './closedGroups.js';
 import { Segmented } from './components/Controls.jsx';
@@ -179,7 +179,7 @@ export default function App() {
   const allGroups = useMemo(() => groupOpenTrades(openTrades, today), [openTrades, today]);
   const groups = sortOpenGroups(allGroups.filter(matches), openSort);
   // Every open position in this term (the ticker search doesn't narrow it), like the other cards.
-  const closeAll = closeAllToday(allGroups, lastPrices);
+  const closeAll = { ...closeAllToday(allGroups, lastPrices), open: openInvested(allGroups) };
   const closedAll = trades.filter((trade) => !isOpen(trade));
   const closedShown = sortTrades(closedAll.filter(matches), closedSort);
   const totals = closedTotals(closedShown);

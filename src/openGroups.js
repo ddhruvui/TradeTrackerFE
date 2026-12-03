@@ -109,3 +109,28 @@ export function closeAllToday(groups, lastPrices = {}) {
   }
   return { pnl: cents / 100, priced, unpriced };
 }
+
+// What's in the open positions now: shares × average entry price over every open
+// position (buys and shorts alike, priced or not), in whole cents.
+export function openInvested(groups) {
+  let cents = 0;
+  for (const group of groups) cents += Math.round(group.shares * group.avgValue * 100);
+  return cents / 100;
+}
+
+// The open positions should hold 1.25× to 1.5× the amount invested.
+export const INVESTED_RANGE = [1.25, 1.5];
+
+// How the money in open positions compares with the amount invested: `ratio` (open ÷
+// invested), whether it's within INVESTED_RANGE, and `adjust`, how much more (positive)
+// or less (negative) to put in to reach the nearest end of the range (0 when within it).
+// Null when nothing is invested.
+export function investedRatio(open, invested) {
+  if (!(invested > 0)) return null;
+  const [low, high] = INVESTED_RANGE;
+  const ratio = open / invested;
+  const toCents = (n) => Math.round(n * 100) / 100;
+  if (ratio < low) return { ratio, inRange: false, adjust: toCents(low * invested - open) };
+  if (ratio > high) return { ratio, inRange: false, adjust: toCents(high * invested - open) };
+  return { ratio, inRange: true, adjust: 0 };
+}

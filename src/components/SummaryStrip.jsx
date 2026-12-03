@@ -1,4 +1,5 @@
-import { fullDate, money, monthYear, pctArrow, signedMoney, weekdayDate } from '../format.js';
+import { fullDate, money, monthYear, pctArrow, signedMoney, weekdayDate, wholeMoney } from '../format.js';
+import { INVESTED_RANGE, investedRatio } from '../openGroups.js';
 
 const tone = (n) => (n > 0 ? 'gain' : n < 0 ? 'loss' : 'flat');
 
@@ -22,10 +23,15 @@ function positions(n) {
 
 // First card: what closing every open position in this term at its last price today
 // would make (worked out here from break-even and last price; nothing is realized).
-// `closeAll` is { pnl, priced, unpriced } from closeAllToday; with it, the overall
-// realized profit plus this.
+// `closeAll` is { pnl, priced, unpriced } from closeAllToday plus `open` (shares × avg
+// entry over every open position, from openInvested); with it, the overall realized
+// profit plus this, and the money in open positions against the amount invested, which
+// should be 1.25× to 1.5× (red outside it, with how much more or less to put in).
 function CloseAllCard({ closeAll, summary, failed, ready }) {
-  const { pnl, priced, unpriced } = closeAll;
+  const { pnl, priced, unpriced, open = 0 } = closeAll;
+  const exposure = investedRatio(open, summary?.invested);
+  const [low, high] = INVESTED_RANGE;
+  const hasOpen = priced + unpriced > 0;
   const pctOfInvested = summary?.invested > 0 ? (pnl * 100) / summary.invested : null;
   const withRealized = summary?.overall ? summary.overall.pnl + pnl : null;
   return (
@@ -53,9 +59,29 @@ function CloseAllCard({ closeAll, summary, failed, ready }) {
             </p>
           )}
           <p className="stat__foot">
-            {priced + unpriced === 0 ? 'No open positions' : positions(priced)}
+            {hasOpen ? positions(priced) : 'No open positions'}
+            {exposure && hasOpen && (
+              <>
+                {' '}
+                <span
+                  className={`num ${exposure.inRange ? 'tone-gain' : 'tone-loss'}`}
+                  title={`Shares × avg entry over every open position, against ${money(summary.invested)} invested (aim for ${low}×–${high}×)`}
+                >
+                  ({wholeMoney(open)} · {exposure.ratio.toFixed(2)}×)
+                </span>
+              </>
+            )}
             {unpriced > 0 && ` · ${unpriced} without a last price`}
           </p>
+          {exposure && !exposure.inRange && (
+            <p className="stat__foot">
+              <span className="tone-loss">
+                {exposure.adjust > 0
+                  ? `Invest ${wholeMoney(exposure.adjust)} more to reach ${low}×`
+                  : `Invest ${wholeMoney(-exposure.adjust)} less to get to ${high}×`}
+              </span>
+            </p>
+          )}
           {withRealized != null && priced > 0 && (
             <p className="stat__foot" title="Overall realized profit plus closing everything today">
               Overall then <strong className={`num tone-${tone(withRealized)}`}>{signedMoney(withRealized)}</strong>
