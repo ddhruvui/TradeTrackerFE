@@ -40,7 +40,7 @@
   --radius-sm: 9px;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --open-cols: minmax(176px, 1fr) 100px 110px 60px 92px 106px 96px 132px 156px;
+  --open-cols: minmax(176px, 1fr) 100px 110px 60px 92px 106px 96px 96px 132px 156px;
   --closed-cols: minmax(190px, 1.4fr) 112px 120px 64px 112px 112px 96px 88px 156px 100px 52px;
 }
 
@@ -874,7 +874,13 @@ button.tag:hover {
 
 /* Open positions fit a laptop screen without scrolling sideways: tighter cells. */
 .list--open {
-  min-width: 1028px;
+  min-width: 1124px;
+}
+
+/* The price to exit at, in green. */
+.pos__exit {
+  color: var(--gain);
+  font-weight: 600;
 }
 
 /* Avg and Sell (or Buy back) side by side. */
@@ -2015,7 +2021,7 @@ button.tag:hover {
     grid-template-areas:
       'name shares'
       'avg be'
-      'last last'
+      'exit last'
       'meta actions';
     gap: 12px;
     min-height: 0;
@@ -2048,6 +2054,7 @@ button.tag:hover {
 
   .pos__avg,
   .pos__be,
+  .pos__exit,
   .pos__last {
     flex-direction: column;
     align-items: flex-start;
@@ -2062,14 +2069,23 @@ button.tag:hover {
     grid-area: be;
   }
 
+  .pos__exit {
+    grid-area: exit;
+  }
+
   .pos__last {
     grid-area: last;
+  }
+
+  .pos__exit,
+  .pos__last {
     padding-bottom: 12px;
     border-bottom: 1px solid var(--line);
   }
 
   .pos__avg::before,
   .pos__be::before,
+  .pos__exit::before,
   .pos__last::before {
     content: attr(data-label);
     font-size: 12px;

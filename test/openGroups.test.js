@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   averageIn,
   closeAllToday,
+  exitPrice,
   groupOpenTrades,
   investedRatio,
   openInvested,
@@ -65,6 +66,18 @@ test('NVDA lots 60 @ $186.40 (Nov 2) and 25 @ $191.75 (Nov 6) on Nov 9: break-ev
   );
   near(nvda.margin, 18.12); // $14.92 + $3.20
   assert.equal(Math.ceil(Number((nvda.finalAvg * 100).toFixed(6))) / 100, 188.19);
+});
+
+test('a buy exits at break-even plus round(break-even ÷ 160 × 3): Dream at $160, ×1, $3, 1 day', () => {
+  // Break-even 188.1832 shows as $188.19; 188.19 ÷ 160 × 3 = 3.5285… → $3.53.
+  assert.equal(exitPrice('buy', 188.1832), 191.72);
+  assert.equal(exitPrice('buy', 160), 163);
+});
+
+test('a short exits the same gain below break-even', () => {
+  // 246.56 ÷ 160 × 3 = 4.623 → $4.62 below $246.56.
+  assert.equal(exitPrice('short', 246.56), 241.94);
+  assert.equal(exitPrice('short', 160), 157);
 });
 
 test('averaging in: 15 more NVDA at $192.77 cost $2,891.55; 100 shares at $188.877', () => {

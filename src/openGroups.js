@@ -1,3 +1,4 @@
+import { dreamBalance } from './dream.js';
 import { marginCharge } from './marginCharge.js';
 
 // Open trades sorted by ticker A→Z (buys before shorts, newest entry first within each),
@@ -48,6 +49,21 @@ export function groupOpenTrades(trades, today) {
     else groups.push({ symbol: trade.symbol, side: trade.side, trades: [trade] });
   }
   return groups.map((group) => ({ ...group, ...averages(group.trades, today) }));
+}
+
+// The exit price is the Dream page's amount with break-even (as shown, rounded up to the
+// cent) as the investment: share cost $160, ×1, $3 profit per share, 1 day. That's
+// break-even plus round(break-even ÷ 160 × 3, to the cent). A buy exits that gain above
+// break-even; a short the same gain below it.
+export const EXIT_DREAM = { shareCost: 160, multiplier: 1, profit: 3, days: 1 };
+
+export function exitPrice(side, finalAvg) {
+  const breakEven = Math.ceil(Number((finalAvg * 100).toFixed(6))) / 100;
+  const { shareCost, multiplier, profit, days } = EXIT_DREAM;
+  const target = dreamBalance(breakEven, shareCost, profit, days, multiplier);
+  if (side !== 'short') return target;
+  const gainCents = Math.round((target - breakEven) * 100);
+  return (Math.round(breakEven * 100) - gainCents) / 100;
 }
 
 // Adding `extra` shares to a position at the last price: what they cost (extra × last

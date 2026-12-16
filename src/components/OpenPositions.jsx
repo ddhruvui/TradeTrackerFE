@@ -2,6 +2,7 @@ import { TERM_LABELS, TERM_NAMES, exitVerb } from '../labels.js';
 import { marginCharge } from '../marginCharge.js';
 import { nextSort } from '../sortTrades.js';
 import { googleFinanceUrl } from '../tickers.js';
+import { exitPrice } from '../openGroups.js';
 import { centsUp, money, price, qty, shortDate } from '../format.js';
 import { SidePill, TermTag } from './Controls.jsx';
 import { ChevronIcon, InfoIcon, LotBranch, PencilIcon, SortIcon } from './Icons.jsx';
@@ -63,6 +64,7 @@ function LotRow({ trade, today, brokerNames, onExit, onEdit }) {
       </div>
       <div role="cell" className="cell lot__col" />
       <div role="cell" className="cell lot__col" />
+      <div role="cell" className="cell lot__col" />
       <p role="cell" className="lot__summary">
         {qty(trade.quantity)} sh at {price(trade.entryPrice)} · margin {money(charge.amount)}
         {charge.typed ? ' fixed' : ''}
@@ -86,7 +88,7 @@ function LotRow({ trade, today, brokerNames, onExit, onEdit }) {
 }
 
 // A position: one row with the totals over its open lots (shares, average entry,
-// margin to date and break-even) and, when expanded, a row per lot.
+// margin to date, break-even and exit price) and, when expanded, a row per lot.
 function PositionRows({ group, today, brokerNames, lastPrice, expanded, onToggle, onExit, onAvg, onEdit }) {
   const [first] = group.trades;
   const lots = group.trades.length;
@@ -157,6 +159,14 @@ function PositionRows({ group, today, brokerNames, lastPrice, expanded, onToggle
         </div>
         <div role="cell" className="cell cell--num pos__be" data-label="Break-even" style={{ fontWeight: 600 }}>
           {centsUp(group.finalAvg)}
+        </div>
+        <div
+          role="cell"
+          className="cell cell--num pos__exit"
+          data-label="Exit price"
+          title={`Break-even ${group.side === 'short' ? '−' : '+'} round(break-even ÷ $160 × $3)`}
+        >
+          {money(exitPrice(group.side, group.finalAvg))}
         </div>
         <div role="cell" className="cell cell--num pos__last" data-label="Last price">
           {Number.isFinite(lastPrice) ? (
@@ -239,6 +249,9 @@ export function OpenPositions({ groups, today, brokerNames, lastPrices = {}, exp
               Break-even
             </div>
             <div role="columnheader" className="cell cell--num">
+              Exit price
+            </div>
+            <div role="columnheader" className="cell cell--num">
               Last price
             </div>
             <div role="columnheader" className="cell">
@@ -267,7 +280,8 @@ export function OpenPositions({ groups, today, brokerNames, lastPrices = {}, exp
           Margin accrues at 6% a year (360-day year) from the entry date, unless you type your own amount. Each
           exit pays its share: selling 10 of 20 shares charges half the margin so far, and the rest keeps accruing
           until those shares close. Break-even is (cost + margin) ÷ shares for buys and (cost − margin) ÷ shares for
-          shorts. Nothing here counts as realized profit until you exit.
+          shorts. Exit price is break-even plus (buys) or minus (shorts) one day of the Dream page at $160
+          a share, ×1 and $3 profit per share: round(break-even ÷ 160 × 3) to the cent. Nothing here counts as realized profit until you exit.
         </p>
       </div>
     </>

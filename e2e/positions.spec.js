@@ -35,12 +35,17 @@ test('T14 expanding a position shows its lots in the same columns, and stays exp
   await expect(page.getByRole('rowgroup', { name: 'NVDA lots' }).locator('.lot')).toHaveCount(2);
 });
 
-test('T15 NVDA: margin to date and break-even follow the rules', async ({ page }) => {
+test('T15 NVDA: margin to date, break-even and exit price follow the rules', async ({ page }) => {
   await openApp(page);
   const nvda = position(page, 'NVDA');
   await expect(nvda.locator('.pos__margin')).toHaveText('$18.12');
   await expect(nvda.locator('.pos__be')).toHaveText('$188.19');
-  await expect(position(page, 'SNOW', 'short').locator('.pos__be')).toHaveText('$246.56');
+  // Exit price: break-even ± round(break-even ÷ 160 × 3): up for a buy, down for a short.
+  await expect(page.getByRole('columnheader', { name: 'Exit price' })).toBeVisible();
+  await expect(nvda.locator('.pos__exit')).toHaveText('$191.72');
+  const snow = position(page, 'SNOW', 'short');
+  await expect(snow.locator('.pos__be')).toHaveText('$246.56');
+  await expect(snow.locator('.pos__exit')).toHaveText('$241.94');
 });
 
 test('T15c last price shows next to break-even, or a dash without one', async ({ page }) => {
