@@ -19,14 +19,14 @@ const toNumber = (text) => {
 // sizes the shares (buying power); profit is added to the investment itself.
 export function DreamPage() {
   const [investment, setInvestment] = useState('200000');
-  const [shareCost, setShareCost] = useState('200');
-  const [profit, setProfit] = useState('0.3');
-  const [multiplier, setMultiplier] = useState('1.6');
-  const [daysText, setDaysText] = useState('50');
+  const [shareCost, setShareCost] = useState('180');
+  const [profit, setProfit] = useState('3');
+  const [multiplier, setMultiplier] = useState('1');
+  const [daysText, setDaysText] = useState('36');
   // Profit column under the mouse, so it lights up along with the hovered row.
   const [hoverCol, setHoverCol] = useState(null);
   // After tax: only the gain is taxed, and 60% of it is kept.
-  const [afterTax, setAfterTax] = useState(false);
+  const [afterTax, setAfterTax] = useState(true);
   // $: profit per share in dollars. %: the position grows by that percent a day.
   const [profitMode, setProfitMode] = useState('usd');
   const isPct = profitMode === 'pct';
