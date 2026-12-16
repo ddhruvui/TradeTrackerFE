@@ -19,7 +19,7 @@ const toNumber = (text) => {
 // sizes the shares (buying power); profit is added to the investment itself.
 export function DreamPage() {
   const [investment, setInvestment] = useState('200000');
-  const [shareCost, setShareCost] = useState('180');
+  const [shareCost, setShareCost] = useState('160');
   const [profit, setProfit] = useState('3');
   const [multiplier, setMultiplier] = useState('1');
   const [daysText, setDaysText] = useState('36');
