@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { calculatedPnl } from '../preview.js';
 import { marginCharge } from '../marginCharge.js';
-import { groupOpenTrades, targetPrices } from '../openGroups.js';
+import { groupOpenTrades } from '../openGroups.js';
 import { newTradeProblems } from '../checks.js';
 import { centsUp, heldFor, money, shortDate, signedMoney } from '../format.js';
 import { BrokerField, Field, MoneyInput, Segmented, SIDE_OPTIONS, TERM_OPTIONS } from './Controls.jsx';
@@ -228,14 +228,6 @@ export function EditPanel({ trade, group, today, brokers, onSave, onDelete, onCl
                   {changed && <span className="facts__was">{centsUp(effect.before.finalAvg)}</span>}
                   {changed && ' → '}
                   <strong>{centsUp(effect.after.finalAvg)}</strong>
-                </dd>
-                <dt>Targets</dt>
-                <dd>
-                  <strong>
-                    {targetPrices(trade.side, effect.after.finalAvg)
-                      .map((t) => money(t.price))
-                      .join(' / ')}
-                  </strong>
                 </dd>
               </dl>
               <p className="box__text" style={{ color: 'var(--muted)' }}>

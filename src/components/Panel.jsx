@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CloseIcon } from './Icons.jsx';
 
-// The one side panel every action opens in: New trade, Sell / Buy back, Edit and
+// The one side panel every action opens in: New trade, Sell / Buy back, Avg, Edit and
 // Invested. A modal <dialog>, so focus stays inside and Esc closes it; on phones the
 // styles turn it into a bottom sheet. With unsaved changes (`dirty`), closing asks first.
-// `actions` are the buttons after Cancel; the form submits on Enter.
-export function Panel({ title, titleExtra, sub, dirty = false, onClose, onSubmit, actions, children }) {
+// `actions` are the buttons after Cancel (`cancelLabel`); the form submits on Enter.
+export function Panel({ title, titleExtra, sub, dirty = false, cancelLabel = 'Cancel', onClose, onSubmit, actions, children }) {
   const dialogRef = useRef(null);
   const pressedBackdrop = useRef(false);
   const [confirming, setConfirming] = useState(false);
@@ -71,7 +71,7 @@ export function Panel({ title, titleExtra, sub, dirty = false, onClose, onSubmit
           ) : (
             <>
               <button type="button" className="btn btn--lg" onClick={requestClose}>
-                Cancel
+                {cancelLabel}
               </button>
               {actions}
             </>

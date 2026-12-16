@@ -22,21 +22,10 @@ test('T18 a position with two lots asks which one (oldest first); one lot goes s
   await expect(dialog.getByLabel('Shares to sell')).toHaveValue('40');
 });
 
-test('T19 a target chip fills the price, from the row or inside the panel', async ({ page }) => {
-  await openApp(page);
-  await position(page, 'NVDA').getByRole('button', { name: /4x target/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Sell NVDA' });
-  await expect(dialog.getByLabel('Sell price')).toHaveValue('191.79');
-  await dialog.getByRole('button', { name: /^2x/ }).click();
-  await expect(dialog.getByLabel('Sell price')).toHaveValue('194.73');
-  // (194.73 − 186.40) × 60 − $14.92
-  await expect(dialog.locator('.result__value')).toHaveText('+$484.88');
-});
-
 test('T20 selling the whole lot charges all its margin: +$308.48', async ({ page, request }) => {
   await openApp(page);
-  await position(page, 'NVDA').getByRole('button', { name: /4x target/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Sell NVDA' });
+  const dialog = await openExit(page, 'NVDA');
+  await dialog.getByLabel('Sell price').fill('191.79');
   await expect(dialog.getByLabel('Margin charged now')).toHaveValue('14.92');
   await expect(dialog.locator('.result__value')).toHaveText('+$308.48');
   await expect(dialog.locator('.result')).toContainText('+$5.39 × 60');
@@ -50,8 +39,8 @@ test('T20 selling the whole lot charges all its margin: +$308.48', async ({ page
 
 test('T21 selling 30 of 60 pays half the margin; the 30 left stay on auto', async ({ page, request }) => {
   await openApp(page);
-  await position(page, 'NVDA').getByRole('button', { name: /4x target/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Sell NVDA' });
+  const dialog = await openExit(page, 'NVDA');
+  await dialog.getByLabel('Sell price').fill('191.79');
   await dialog.getByRole('button', { name: 'Half' }).click();
   await expect(dialog.getByLabel('Margin charged now')).toHaveValue('7.46');
   await expect(dialog).toContainText('50% of $14.92 so far (30 of 60 shares)');
@@ -99,8 +88,7 @@ test('T38 buying back 10 of AMD’s 20 shares pays $8.83 (50% of $17.65): +$58.2
   const dialog = await openExit(page, 'AMD', 'short');
   await expect(dialog.getByRole('radio', { name: /20 shares shorted at \$252\.10/ })).toBeChecked();
   await dialog.getByLabel('Shares to buy back').fill('10');
-  await dialog.getByRole('button', { name: /^4x/ }).click();
-  await expect(dialog.getByLabel('Buy-back price')).toHaveValue('245.39');
+  await dialog.getByLabel('Buy-back price').fill('245.39');
   await expect(dialog.getByLabel('Margin charged now')).toHaveValue('8.83');
   await expect(dialog).toContainText('50% of $17.65 so far (10 of 20 shares)');
   await expect(dialog.locator('.result__value')).toHaveText('+$58.27');
@@ -132,7 +120,7 @@ test('T42 a fixed $20 margin splits $10 now and $10 kept', async ({ page, reques
   await openApp(page);
   const dialog = await openExit(page, 'NVDA');
   await dialog.getByRole('button', { name: 'Half' }).click();
-  await dialog.getByRole('button', { name: /^4x/ }).click();
+  await dialog.getByLabel('Sell price').fill('191.79');
   await expect(dialog.getByLabel('Margin charged now')).toHaveValue('10.00');
   const split = dialog.getByRole('region', { name: 'How this lot’s margin splits' });
   await expect(split).toContainText('30 still open (fixed)');

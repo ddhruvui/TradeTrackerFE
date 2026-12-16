@@ -14,6 +14,7 @@ import { ClosedTrades } from './components/ClosedTrades.jsx';
 import { Empty, ErrorBanner, ListSkeleton } from './components/States.jsx';
 import { NewTradePanel } from './components/NewTradePanel.jsx';
 import { ExitPanel } from './components/ExitPanel.jsx';
+import { AvgPanel } from './components/AvgPanel.jsx';
 import { EditPanel } from './components/EditPanel.jsx';
 import { InvestmentPanel } from './components/InvestmentPanel.jsx';
 import { Toast } from './components/Toast.jsx';
@@ -114,8 +115,9 @@ export default function App() {
     load();
   }, [load]);
 
-  // Last prices colour the exit targets a position has reached. They're optional:
-  // if they can't be loaded the targets just stay plain. Re-read with the trades and
+  // Last prices show next to each position's break-even and feed what closing
+  // everything today would make. They're optional: without them those just show
+  // a dash. Re-read with the trades and
   // every 10 minutes, so a new upload shows without reloading the page.
   // When they were uploaded shows next to Realized profit.
   const [lastPrices, setLastPrices] = useState({});
@@ -241,6 +243,7 @@ export default function App() {
 
   // The panel's subject, looked up fresh so it follows reloads.
   const exitGroup = panel?.type === 'exit' ? allGroups.find((group) => groupKey(group) === panel.key) : null;
+  const avgGroup = panel?.type === 'avg' ? allGroups.find((group) => groupKey(group) === panel.key) : null;
   const editTrade = panel?.type === 'edit' ? trades.find((trade) => trade.id === panel.id) : null;
   const editGroup =
     editTrade && isOpen(editTrade)
@@ -289,9 +292,8 @@ export default function App() {
         onToggle={toggleExpanded}
         sort={openSort}
         onSort={setOpenSort}
-        onExit={(group, { lotId, price: target }) =>
-          openPanel({ type: 'exit', key: groupKey(group), lotId, price: target })
-        }
+        onExit={(group, { lotId }) => openPanel({ type: 'exit', key: groupKey(group), lotId })}
+        onAvg={(group) => openPanel({ type: 'avg', key: groupKey(group) })}
         onEdit={(trade) => openPanel({ type: 'edit', id: trade.id })}
       />
     ) : q && openTrades.length ? (
@@ -483,11 +485,9 @@ export default function App() {
       )}
       {exitGroup && (
         <ExitPanel
-          key={`${panel.key}:${panel.lotId}:${panel.price}`}
+          key={`${panel.key}:${panel.lotId}`}
           group={exitGroup}
           lotId={panel.lotId}
-          startPrice={panel.price}
-          lastPrice={lastPrices[exitGroup.symbol]}
           today={today}
           invested={summary?.invested ?? 0}
           brokerNames={brokerNames}
@@ -495,6 +495,9 @@ export default function App() {
           onEditLot={(lot) => setPanel({ type: 'edit', id: lot.id })}
           onClose={closePanel}
         />
+      )}
+      {avgGroup && (
+        <AvgPanel key={panel.key} group={avgGroup} lastPrice={lastPrices[avgGroup.symbol]} onClose={closePanel} />
       )}
       {editTrade && (
         <EditPanel

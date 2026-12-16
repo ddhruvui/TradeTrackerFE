@@ -35,43 +35,49 @@ test('T14 expanding a position shows its lots in the same columns, and stays exp
   await expect(page.getByRole('rowgroup', { name: 'NVDA lots' }).locator('.lot')).toHaveCount(2);
 });
 
-test('T15 NVDA: margin to date, break-even and targets follow the rules', async ({ page }) => {
+test('T15 NVDA: margin to date and break-even follow the rules', async ({ page }) => {
   await openApp(page);
   const nvda = position(page, 'NVDA');
   await expect(nvda.locator('.pos__margin')).toHaveText('$18.12');
   await expect(nvda.locator('.pos__be')).toHaveText('$188.19');
-  await expect(nvda.locator('.targets .chip')).toHaveText(['4x$191.79', '3x$192.77', '2x$194.73', '1x$200.62']);
-  // A short's targets sit below break-even, rounded down.
-  const snow = position(page, 'SNOW', 'short');
-  await expect(snow.locator('.pos__be')).toHaveText('$246.56');
-  await expect(snow.locator('.targets .chip')).toHaveText(['4x$241.85', '3x$240.56', '2x$238.00', '1x$230.28']);
+  await expect(position(page, 'SNOW', 'short').locator('.pos__be')).toHaveText('$246.56');
 });
 
-test('T15c targets the last price has reached turn green: at or below it for a buy, at or above it for a short', async ({ page }) => {
+test('T15c last price shows next to break-even, or a dash without one', async ({ page }) => {
   await page.route('**/api/prices', (route) =>
     route.fulfill({ json: { uploadedAt: '2026-11-09T12:00:00.000Z', prices: { NVDA: 192.77, SNOW: 240 } } }),
   );
   await openApp(page);
-  // NVDA (buy) at $192.77: 4x $191.79 and 3x $192.77 are reached, 2x and 1x are not.
   const nvda = position(page, 'NVDA');
-  await expect(nvda.locator('.targets .chip--reached')).toHaveText(['4x$191.79', '3x$192.77']);
-  await expect(nvda.getByRole('button', { name: /4x target.*reached: last price \$192\.77/ })).toBeVisible();
-  // SNOW (short) at $240.00: 4x $241.85 and 3x $240.56 are reached.
-  await expect(position(page, 'SNOW', 'short').locator('.targets .chip--reached')).toHaveText(['4x$241.85', '3x$240.56']);
-  // Next to break-even: the last price and how far it is from break-even.
   await expect(page.getByRole('columnheader', { name: 'Last price' })).toBeVisible();
-  await expect(nvda.locator('.pos__last')).toHaveText('$192.77 (+2.43%) from break-even');
-  await expect(nvda.locator('.pos__last-pct')).toHaveClass(/is-gain/);
-  const snowLast = position(page, 'SNOW', 'short').locator('.pos__last');
-  await expect(snowLast).toHaveText('$240.00 (−2.66%) from break-even');
-  await expect(snowLast.locator('.pos__last-pct')).toHaveClass(/is-gain/);
+  await expect(nvda.locator('.pos__last')).toHaveText('$192.77');
+  await expect(position(page, 'SNOW', 'short').locator('.pos__last')).toHaveText('$240.00');
   await expect(position(page, 'PLTR').locator('.pos__last')).toHaveText('–');
-  // No last price for PLTR: nothing coloured.
-  await expect(position(page, 'PLTR').locator('.targets .chip')).toHaveCount(4);
-  await expect(position(page, 'PLTR').locator('.targets .chip--reached')).toHaveCount(0);
-  // The Exit panel marks the same targets.
-  await nvda.getByRole('button', { name: /4x target/ }).click();
-  await expect(page.getByRole('dialog', { name: 'Sell NVDA' }).locator('.chip--reached')).toHaveCount(2);
+});
+
+test('T15e Avg works out the average cost after adding shares at the last price', async ({ page }) => {
+  await page.route('**/api/prices', (route) =>
+    route.fulfill({ json: { uploadedAt: '2026-11-09T12:00:00.000Z', prices: { NVDA: 192.77 } } }),
+  );
+  await openApp(page);
+  await position(page, 'NVDA').getByRole('button', { name: 'Avg NVDA', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Average NVDA' });
+  await expect(dialog).toContainText('85 shares · break-even $188.19 · last price $192.77');
+  await expect(dialog.getByLabel('Shares to add')).toBeFocused();
+  await dialog.getByLabel('Shares to add').fill('15');
+  const box = dialog.getByRole('region', { name: 'Average after adding shares' });
+  // 15 × $192.77; (85 × $188.19 + $2,891.55) ÷ 100 = $188.877 → $188.88.
+  await expect(box).toContainText('Price of 15 shares (15 × $192.77)$2,891.55');
+  await expect(box).toContainText('Shares after100');
+  await expect(box).toContainText('Average cost per share$188.88');
+  await dialog.getByLabel('Shares to add').fill('0');
+  await expect(dialog).toContainText('Enter a number of shares above 0.');
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+  await expect(dialog).toBeHidden();
+
+  // No last price for PLTR: nothing to average with.
+  await position(page, 'PLTR').getByRole('button', { name: 'Avg PLTR', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Average PLTR' })).toContainText('no last price for PLTR');
 });
 
 test('T15d last prices are read again every 10 minutes, without reloading the page', async ({ page }) => {
@@ -118,16 +124,14 @@ test('T16 sorting moves whole positions', async ({ page }) => {
   await expect(tickers).toHaveText(['NVDA', 'SNOW', 'PLTR', 'AMD', 'MSFT']);
 });
 
-test('T17 keyboard: chevron, ticker link, each target and Sell are reachable with a visible focus ring', async ({ page }) => {
+test('T17 keyboard: chevron, ticker link, Avg and Sell are reachable with a visible focus ring', async ({ page }) => {
   await openApp(page);
   const nvda = position(page, 'NVDA');
   await nvda.getByRole('button', { name: 'Show NVDA lots' }).focus();
   await page.keyboard.press('Tab');
   await expect(nvda.getByRole('link', { name: /^NVDA on Google Finance/ })).toBeFocused();
-  for (const label of ['4x', '3x', '2x', '1x']) {
-    await page.keyboard.press('Tab');
-    await expect(nvda.getByRole('button', { name: new RegExp(`${label} target`) })).toBeFocused();
-  }
+  await page.keyboard.press('Tab');
+  await expect(nvda.getByRole('button', { name: 'Avg NVDA', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(nvda.getByRole('button', { name: 'Sell NVDA', exact: true })).toBeFocused();
   expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)).toBe('solid');

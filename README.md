@@ -48,7 +48,7 @@ Fractional shares and approximate prices can leave a calculated profit a little 
 
 **Margin** is a margin you typed in (Fixed), or else Auto at 6% a year: ROUNDUP(shares × days × entry price × 6 / 36000, 2), rounded up to the cent, with days counted from the buy or short date (that day is day 1) to today or the exit date (`src/marginCharge.js`). Every exit pays its share of it: selling 10 of 20 shares charges half the margin so far, and the shares left keep accruing (Auto) or keep the rest (Fixed). The Exit panel shows both amounts before you confirm, and the backend's `marginSplit` saves the same split.
 
-Open trades are grouped by ticker and side into positions, listed A→Z with buys before shorts (`src/openGroups.js`). Each position shows its shares, the share-weighted **Avg entry**, the **Margin to date** of its lots, and its **Break-even** per share: (cost + margin) ÷ shares for a buy, (cost − margin) ÷ shares for a short. The **Exit targets** 4x–1x sit 1.91%, 2.43%, 3.47% and 6.6% past break-even (rounded up for buys, down for shorts); **Last price** shows the stock's last price with its distance from break-even in brackets, e.g. $163.44 (+3.42%); a target turns green once the stock's last price (`/api/prices`, from the `LastPrice` database) has reached it: at or above it for a buy, at or below it for a short. When those prices were uploaded shows next to **Realized profit**, in your own time (e.g. "last price today, 3:32 PM"). Clicking one opens the Exit panel with that price. Clicking a position's ticker opens its Google Finance page in a new tab. Expand a position to see its lots, each with its own Sell and Edit.
+Open trades are grouped by ticker and side into positions, listed A→Z with buys before shorts (`src/openGroups.js`). Each position shows its shares, the share-weighted **Avg entry**, the **Margin to date** of its lots, and its **Break-even** per share: (cost + margin) ÷ shares for a buy, (cost − margin) ÷ shares for a short. **Last price** shows the stock's last price (`/api/prices`, from the `LastPrice` database). When those prices were uploaded shows next to **Realized profit**, in your own time (e.g. "last price today, 3:32 PM"). Clicking a position's ticker opens its Google Finance page in a new tab. **Avg** next to Sell opens a panel: type a number of shares to add and it shows what they'd cost at the last price (shares × last price) and the new average cost per share, ((shares × break-even) + (shares to add × last price)) ÷ (shares + shares to add), rounded up to the cent like break-even. Nothing is saved. Expand a position to see its lots, each with its own Sell and Edit.
 
 Closed trades sorted by exit date are grouped by month, with subtotals that match the period totals (`src/closedGroups.js`).
 
@@ -62,7 +62,7 @@ src/
   api.js               calls to the backend
   marginCharge.js      6%/yr margin and how an exit splits it
   preview.js           live exit result
-  openGroups.js        positions, break-even and exit targets
+  openGroups.js        positions and break-even
   closedGroups.js      closed trades by exit month
   checks.js            field-by-field checks for the panels
   sortTrades.js        column sorting

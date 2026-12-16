@@ -40,7 +40,7 @@
   --radius-sm: 9px;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --open-cols: minmax(176px, 1fr) 100px 110px 60px 92px 106px 96px 132px 222px 104px;
+  --open-cols: minmax(176px, 1fr) 100px 110px 60px 92px 106px 96px 132px 156px;
   --closed-cols: minmax(190px, 1.4fr) 112px 120px 64px 112px 112px 96px 88px 156px 100px 52px;
 }
 
@@ -607,39 +607,10 @@ button.tag:hover {
   background: var(--hover);
 }
 
-/* An exit target the stock's last price has reached. */
-.chip--reached {
-  border-color: var(--gain);
-  background: var(--gain-soft);
-  color: var(--gain);
-  font-weight: 600;
-}
-
-.chip--reached .chip__pct {
-  color: inherit;
-}
-
-.chip--reached:hover {
-  border-color: var(--gain);
-  background: var(--gain-soft);
-  filter: brightness(0.97);
-}
-
 .chip[aria-pressed='true'] {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--surface);
-}
-
-.chip__pct {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.chip[aria-pressed='true'] .chip__pct {
-  color: inherit;
-  opacity: 0.75;
 }
 
 .pct-chip {
@@ -901,41 +872,18 @@ button.tag:hover {
   min-width: 1250px;
 }
 
-/* Open positions fit a laptop screen without scrolling sideways: tighter cells, and
-   the exit targets take only the room their two-by-two chips need. */
+/* Open positions fit a laptop screen without scrolling sideways: tighter cells. */
 .list--open {
-  min-width: 1198px;
+  min-width: 1028px;
+}
+
+/* Avg and Sell (or Buy back) side by side. */
+.pos__actions {
+  gap: 6px;
 }
 
 .list--open .cell {
   padding: 0 10px;
-}
-
-.targets .chip {
-  padding: 0 7px;
-}
-
-/* The last price's distance from break-even: green on the side the position profits on. */
-.pos__last > span {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: baseline;
-  column-gap: 4px;
-  white-space: nowrap;
-}
-
-.pos__last-pct {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.pos__last-pct.is-gain {
-  color: var(--gain);
-}
-
-.pos__last-pct.is-loss {
-  color: var(--loss);
 }
 
 .list__row {
@@ -1076,13 +1024,6 @@ button.tag:hover {
 
 .chev[aria-expanded='true'] .ic {
   transform: rotate(90deg);
-}
-
-/* Four exit targets, two by two, so the column never wraps them 3 + 1. */
-.targets {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: 6px;
 }
 
 .lot {
@@ -2075,7 +2016,6 @@ button.tag:hover {
       'name shares'
       'avg be'
       'last last'
-      'targets targets'
       'meta actions';
     gap: 12px;
     min-height: 0;
@@ -2124,10 +2064,8 @@ button.tag:hover {
 
   .pos__last {
     grid-area: last;
-  }
-
-  .pos__last > span {
-    justify-content: flex-start;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
   }
 
   .pos__avg::before,
@@ -2137,33 +2075,6 @@ button.tag:hover {
     font-size: 12px;
     font-weight: 400;
     color: var(--muted);
-  }
-
-  .pos__targets {
-    grid-area: targets;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .pos__targets .targets {
-    display: flex;
-    flex-wrap: nowrap;
-    width: 100%;
-  }
-
-  /* Label over price, so four targets fit side by side on a phone. */
-  .targets .chip,
-  .pos__targets .chip {
-    flex: 1 1 0;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    min-width: 0;
-    height: 46px;
-    padding: 0 4px;
-    border-radius: 10px;
-    line-height: 1.25;
   }
 
   .pos__meta {

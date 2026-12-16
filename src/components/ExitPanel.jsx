@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { TERM_NAMES, exitVerb } from '../labels.js';
 import { exitMarginSplit, marginCharge } from '../marginCharge.js';
-import { targetPrices, targetReached } from '../openGroups.js';
 import { previewExit } from '../preview.js';
 import { exitProblems } from '../checks.js';
 import { centsUp, money, pctArrow, price, qty, shortDate, signedMoney } from '../format.js';
@@ -14,12 +13,12 @@ const oldestFirst = (trades) => [...trades].sort((a, b) => (a.entryDate < b.entr
 // Sell a buy or buy back a short: pick the lot (oldest first), then shares, price and
 // date. The result sits right under the inputs and shows its working. Every exit pays
 // its share of the lot's margin so far; the shares left keep accruing.
-export function ExitPanel({ group, lotId, startPrice, lastPrice, today, invested, brokerNames, onExit, onEditLot, onClose }) {
+export function ExitPanel({ group, lotId, today, invested, brokerNames, onExit, onEditLot, onClose }) {
   const lots = oldestFirst(group.trades);
   const [chosenId, setChosenId] = useState(lotId ?? lots[0].id);
   const lot = lots.find((t) => t.id === chosenId) ?? lots[0];
   const [shares, setShares] = useState(String(lot.quantity));
-  const [exitPrice, setExitPrice] = useState(startPrice != null ? startPrice.toFixed(2) : '');
+  const [exitPrice, setExitPrice] = useState('');
   const [exitDate, setExitDate] = useState(today);
   const [typedMargin, setTypedMargin] = useState(null);
   const [tried, setTried] = useState(false);
@@ -42,7 +41,7 @@ export function ExitPanel({ group, lotId, startPrice, lastPrice, today, invested
   const shown = tried ? problems : { quantity: problems.quantity?.startsWith('This lot') ? problems.quantity : undefined };
   const result = validQty ? previewExit(lot, { quantity, exitPrice: Number(exitPrice), margin: Number(margin) }) : null;
   const perShare = isShort ? lot.entryPrice - Number(exitPrice) : Number(exitPrice) - lot.entryPrice;
-  const dirty = exitPrice !== (startPrice != null ? startPrice.toFixed(2) : '') || shares !== String(lot.quantity) || typedMargin != null || exitDate !== today;
+  const dirty = exitPrice !== '' || shares !== String(lot.quantity) || typedMargin != null || exitDate !== today;
 
   const brokers = [...new Set(group.trades.map((t) => brokerNames[t.broker] ?? t.broker))];
   const terms = [...new Set(group.trades.map((t) => TERM_NAMES[t.term]))];
@@ -177,26 +176,6 @@ export function ExitPanel({ group, lotId, startPrice, lastPrice, today, invested
           describedBy={shown.exitPrice ? 'exit-price-note' : undefined}
           data-autofocus=""
         />
-        <div className="chip-row">
-          <span className="chip-row__label">Targets</span>
-          {targetPrices(group.side, group.finalAvg).map(({ label, pct, price: target }) => {
-            const reached = targetReached(group.side, target, lastPrice);
-            return (
-              <button
-                key={label}
-                type="button"
-                className={reached ? 'chip chip--reached' : 'chip'}
-                aria-pressed={Math.abs(Number(exitPrice) - target) < 0.001}
-                onClick={() => setExitPrice(target.toFixed(2))}
-                title={`${isShort ? '−' : '+'}${pct}%${reached ? `, reached: last price ${money(lastPrice)}` : ''}`}
-              >
-                <span className="chip__pct">{label}</span>
-                {money(target)}
-                {reached && <span className="visually-hidden"> (reached)</span>}
-              </button>
-            );
-          })}
-        </div>
       </Field>
 
       <div className="row-2">
