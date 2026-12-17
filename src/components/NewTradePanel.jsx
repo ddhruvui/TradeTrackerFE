@@ -64,6 +64,7 @@ export function NewTradePanel({ today, brokers, defaultBroker, tradedSymbols, fi
           entryPrice,
           entryDate: form.entryDate,
           margin: form.fixedMargin ? Number(form.margin || 0) : 0,
+          fixedMargin: form.fixedMargin,
         },
         { keepOpen: keepOpen === 'yes' },
       );
@@ -81,7 +82,9 @@ export function NewTradePanel({ today, brokers, defaultBroker, tradedSymbols, fi
   }
 
   const marginHint = form.fixedMargin
-    ? `Fixed: ${money(Number(form.margin) || 0)}, taken off profit as you exit. A partial exit pays its share.`
+    ? Number(form.margin || 0) === 0
+      ? 'Fixed: $0, so no margin: break-even is the entry price.'
+      : `Fixed: ${money(Number(form.margin) || 0)}, taken off profit as you exit. A partial exit pays its share.`
     : perDay
       ? `Auto: about ${money(perDay)} a day at 6%/yr, taken off profit as you exit. A partial exit pays its share.`
       : 'Auto: 6%/yr from the trade date, taken off profit as you exit. A partial exit pays its share.';

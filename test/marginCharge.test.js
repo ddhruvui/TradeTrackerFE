@@ -92,3 +92,19 @@ test('a typed margin splits so the parts add up to the whole', () => {
   const split = exitMarginSplit({ ...amd, margin: 17.65 }, 10, nov9);
   assert.deepEqual([split.charged, split.left.amount], [8.83, 8.82]);
 });
+
+test('a fixed $0 margin is no margin, not the 6%/yr accrual', () => {
+  assert.deepEqual(marginCharge(position({ margin: 0, fixedMargin: true }), today), { amount: 0, typed: true });
+  // $0 without the flag is still auto.
+  assert.equal(marginCharge(position({ margin: 0 }), today).typed, false);
+});
+
+test('a partial exit of a fixed $0 lot pays nothing and the rest stays fixed at $0', () => {
+  const lot = position({ margin: 0, fixedMargin: true, side: 'short' });
+  assert.deepEqual(exitMarginSplit(lot, 40, today), {
+    charged: 0,
+    left: { amount: 0, typed: true },
+    share: 0.4,
+    total: 0,
+  });
+});

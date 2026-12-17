@@ -17,10 +17,14 @@ export function marginDays(entryDate, endDate) {
   return Math.max(1, Math.round((toUTC(endDate) - toUTC(entryDate)) / DAY_MS) + 1);
 }
 
-// { amount, days, typed }. A margin typed in for the trade wins; otherwise
+// A margin typed in for the trade (fixedMargin, or any amount above $0 from before
+// the flag existed). A fixed $0 means no margin at all.
+export const isFixedMargin = (trade) => Boolean(trade.fixedMargin) || trade.margin > 0;
+
+// { amount, days, typed }. A margin typed in for the trade wins, $0 included; otherwise
 // interest runs from the entry date to the exit date (open trades: to today).
 export function marginCharge(trade, today) {
-  if (trade.margin > 0) return { amount: trade.margin, typed: true };
+  if (isFixedMargin(trade)) return { amount: trade.margin ?? 0, typed: true };
   const days = marginDays(trade.entryDate, trade.exitDate ?? today);
   // Integer cents keep exact cases exact: $36,000 for a day is $6.00, not $6.01.
   const cents = Math.ceil((totalCents(trade) * days * ANNUAL_RATE_PCT) / 36000);

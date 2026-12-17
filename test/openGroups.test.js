@@ -141,3 +141,13 @@ test('open positions against the amount invested: 1.25× to 1.5× is in range', 
   assert.deepEqual(investedRatio(16000, 10000), { ratio: 1.6, inRange: false, adjust: -1000 });
   assert.equal(investedRatio(5000, 0), null);
 });
+
+test('a fixed $0 margin leaves break-even at the entry price, for buys and shorts', () => {
+  for (const side of ['buy', 'short']) {
+    const zero = { ...lot('ZERO', side, 10, 100, '2026-09-01'), fixedMargin: true };
+    const [group] = groupOpenTrades([zero], today);
+    assert.equal(group.margin, 0);
+    assert.equal(group.finalAvg, 100);
+    assert.equal(closeAllToday([group], { ZERO: 100 }).pnl, 0);
+  }
+});

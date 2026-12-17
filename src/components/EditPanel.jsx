@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { calculatedPnl } from '../preview.js';
-import { marginCharge } from '../marginCharge.js';
+import { isFixedMargin, marginCharge } from '../marginCharge.js';
 import { groupOpenTrades } from '../openGroups.js';
 import { newTradeProblems } from '../checks.js';
 import { centsUp, heldFor, money, shortDate, signedMoney } from '../format.js';
@@ -63,8 +63,8 @@ export function EditPanel({ trade, group, today, brokers, onSave, onDelete, onCl
     quantity: asText(trade.quantity),
     entryPrice: asText(trade.entryPrice),
     entryDate: trade.entryDate,
-    fixedMargin: closed || trade.margin > 0,
-    margin: trade.margin > 0 || closed ? asText(trade.margin ?? 0) : '',
+    fixedMargin: closed || isFixedMargin(trade),
+    margin: closed || isFixedMargin(trade) ? asText(trade.margin ?? 0) : '',
     exitPrice: asText(trade.exitPrice),
     exitDate: trade.exitDate ?? '',
     useOverride: trade.pnlOverride != null,
@@ -97,12 +97,13 @@ export function EditPanel({ trade, group, today, brokers, onSave, onDelete, onCl
   });
 
   // An open lot: the auto amount so far, and the position before and after the change.
-  const auto = closed ? null : marginCharge({ ...trade, margin: 0 }, today);
+  const auto = closed ? null : marginCharge({ ...trade, margin: 0, fixedMargin: false }, today);
   let effect = null;
   if (!closed && group) {
     const edited = {
       ...trade,
       margin: marginValue,
+      fixedMargin: form.fixedMargin,
       quantity: Number(form.quantity) > 0 ? Number(form.quantity) : trade.quantity,
       entryPrice: Number(form.entryPrice) > 0 ? Number(form.entryPrice) : trade.entryPrice,
       entryDate: form.entryDate || trade.entryDate,
@@ -143,6 +144,7 @@ export function EditPanel({ trade, group, today, brokers, onSave, onDelete, onCl
       entryPrice: Number(form.entryPrice),
       entryDate: form.entryDate,
       margin: marginValue,
+      fixedMargin: form.fixedMargin,
     };
     if (closed) {
       changes.exitPrice = Number(form.exitPrice);
@@ -186,7 +188,7 @@ export function EditPanel({ trade, group, today, brokers, onSave, onDelete, onCl
               error={shown.margin}
               help={
                 Number(form.margin) === 0 && form.margin !== ''
-                  ? `$0 means Auto: it goes back to 6%/yr (${money(auto.amount)} so far).`
+                  ? `$0 means no margin: break-even is the entry price. Auto would be ${money(auto.amount)} today.`
                   : `Replaces the 6%/yr accrual and stays as typed. Each sale pays its share of it. Auto would be ${money(auto.amount)} today.`
               }
             >

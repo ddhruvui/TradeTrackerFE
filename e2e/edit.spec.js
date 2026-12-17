@@ -88,13 +88,25 @@ test('T39 a fixed margin on an open lot previews its effect on the position befo
   await expect(position(page, 'NVDA').locator('.pos__be')).toHaveText('$188.25');
 });
 
-test('T40 back to Auto: $0 means Auto, and the lot accrues 6%/yr again', async ({ page, request }) => {
+test('T40a fixed $0: no margin, and break-even is the entry price', async ({ page, request }) => {
+  const dialog = await editNvdaNov2(page);
+  await choose(dialog, 'Fixed amount');
+  await dialog.getByLabel('Fixed margin').fill('0');
+  await expect(dialog).toContainText('$0 means no margin: break-even is the entry price. Auto would be $14.92 today.');
+  await dialog.getByRole('button', { name: 'Save changes' }).click();
+  await expect(toast(page)).toContainText('Saved changes to NVDA');
+  const lot = page.locator('.lot', { hasText: 'Lot · Nov 2' });
+  await expect(lot).toContainText('$0.00');
+  await expect(lot).toContainText('fixed');
+  const saved = (await api.trades(request)).find((t) => t.symbol === 'NVDA' && t.entryDate === '2026-11-02');
+  expect([saved.margin, saved.fixedMargin]).toEqual([0, true]);
+});
+
+test('T40 back to Auto: the lot accrues 6%/yr again', async ({ page, request }) => {
   const lot = (await api.trades(request)).find((t) => t.symbol === 'NVDA' && t.entryDate === '2026-11-02');
   await api.patch(request, `/trades/${lot.id}`, { margin: 20 });
   const dialog = await editNvdaNov2(page);
   await expect(dialog.getByRole('radio', { name: 'Fixed amount' })).toBeChecked();
-  await dialog.getByLabel('Fixed margin').fill('0');
-  await expect(dialog).toContainText('$0 means Auto: it goes back to 6%/yr ($14.92 so far).');
   await choose(dialog, 'Auto · 6%/yr');
   await expect(dialog).toContainText('$14.92 so far');
   await dialog.getByRole('button', { name: 'Save changes' }).click();
