@@ -883,7 +883,7 @@ button.tag:hover {
   font-weight: 600;
 }
 
-/* Avg and Sell (or Buy back) side by side. */
+/* Avg and Sell (or Buy) side by side. */
 .pos__actions {
   gap: 6px;
 }
@@ -2269,7 +2269,7 @@ button.tag:hover {
   }
 
   /* On a window too narrow for every column the list scrolls sideways, but Sell and
-     Buy back stay pinned to its right edge. */
+     Buy stay pinned to its right edge. */
   .list--open .list__row {
     background: var(--surface);
   }

@@ -210,7 +210,7 @@ export default function App() {
     const { closed, remaining } = await api.exit(lot.id, exit);
     closePanel();
     await load();
-    const verb = lot.side === 'short' ? 'Bought back' : 'Sold';
+    const verb = lot.side === 'short' ? 'Bought' : 'Sold';
     notify(
       `${verb} ${qty(closed.quantity)} ${closed.symbol}: ${signedMoney(closed.realizedPnl)} realized` +
         (remaining ? `, ${qty(remaining.quantity)} still open` : ''),
@@ -328,7 +328,7 @@ export default function App() {
         </button>
       </Empty>
     ) : (
-      <Empty title="No closed trades yet" text="Sell or buy back from Open positions; the trade lands here with its realized profit." />
+      <Empty title="No closed trades yet" text="Sell or buy from Open positions; the trade lands here with its realized profit." />
     );
   }
 

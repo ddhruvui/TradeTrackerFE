@@ -6,5 +6,5 @@ export const TERM_LEVEL = { short: 1, mid: 2, long: 3 };
 export const TERMS = ['short', 'mid', 'long'];
 
 export const sideLabel = (side) => (side === 'short' ? 'Short' : 'Buy');
-// The word for leaving a position: sell a buy, buy back a short.
-export const exitVerb = (side) => (side === 'short' ? 'Buy back' : 'Sell');
+// The word for leaving a position: sell a buy, buy a short.
+export const exitVerb = (side) => (side === 'short' ? 'Buy' : 'Sell');

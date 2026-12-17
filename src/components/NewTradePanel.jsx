@@ -92,7 +92,7 @@ export function NewTradePanel({ today, brokers, defaultBroker, tradedSymbols, fi
   return (
     <Panel
       title="New trade"
-      sub="Sells and buy-backs go on the position’s Sell button."
+      sub="Sells and buys go on the position’s Sell or Buy button."
       dirty={dirty}
       onClose={onClose}
       onSubmit={submit}
@@ -126,7 +126,7 @@ export function NewTradePanel({ today, brokers, defaultBroker, tradedSymbols, fi
               <ShortArrow size={14} />
               Short
             </span>
-            <span className="side-card__hint">Sell first, buy back later</span>
+            <span className="side-card__hint">Sell first, buy later</span>
           </label>
         </div>
       </fieldset>

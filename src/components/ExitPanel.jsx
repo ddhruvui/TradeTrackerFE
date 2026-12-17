@@ -10,7 +10,7 @@ import { Panel } from './Panel.jsx';
 const tone = (n) => (n > 0 ? 'gain' : n < 0 ? 'loss' : 'flat');
 const oldestFirst = (trades) => [...trades].sort((a, b) => (a.entryDate < b.entryDate ? -1 : a.entryDate > b.entryDate ? 1 : 0));
 
-// Sell a buy or buy back a short: pick the lot (oldest first), then shares, price and
+// Sell a buy or buy a short: pick the lot (oldest first), then shares, price and
 // date. The result sits right under the inputs and shows its working. Every exit pays
 // its share of the lot's margin so far; the shares left keep accruing.
 export function ExitPanel({ group, lotId, today, invested, brokerNames, onExit, onEditLot, onClose }) {
@@ -165,7 +165,7 @@ export function ExitPanel({ group, lotId, today, invested, brokerNames, onExit, 
         </div>
       </Field>
 
-      <Field id="exit-price" label={isShort ? 'Buy-back price' : 'Sell price'} error={shown.exitPrice}>
+      <Field id="exit-price" label={isShort ? 'Buy price' : 'Sell price'} error={shown.exitPrice}>
         <MoneyInput
           id="exit-price"
           inputRef={refs.exitPrice}
@@ -179,7 +179,7 @@ export function ExitPanel({ group, lotId, today, invested, brokerNames, onExit, 
       </Field>
 
       <div className="row-2">
-        <Field id="exit-date" label={isShort ? 'Buy-back date' : 'Sell date'} error={shown.exitDate}>
+        <Field id="exit-date" label={isShort ? 'Buy date' : 'Sell date'} error={shown.exitDate}>
           <input
             id="exit-date"
             ref={refs.exitDate}
@@ -223,7 +223,7 @@ export function ExitPanel({ group, lotId, today, invested, brokerNames, onExit, 
           <dl className="facts split-facts">
             <dt>
               <i className="swatch" style={{ background: 'var(--ink)' }} />
-              {qty(quantity)} {isShort ? 'bought back' : 'sold'} ({pctText})
+              {qty(quantity)} {isShort ? 'bought' : 'sold'} ({pctText})
             </dt>
             <dd style={{ fontWeight: 600 }}>{money(Number(margin) || 0)} now</dd>
             <dt>

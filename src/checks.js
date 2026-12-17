@@ -16,14 +16,14 @@ export function newTradeProblems({ symbol, quantity, entryPrice, entryDate, marg
 
 export function exitProblems(lot, { quantity, exitPrice, exitDate, margin }, today) {
   const problems = {};
-  const exitWord = lot.side === 'short' ? 'buy back' : 'sell';
+  const exitWord = lot.side === 'short' ? 'buy' : 'sell';
   if (!(isNumber(quantity) && Number(quantity) > 0)) {
     problems.quantity = `Enter how many shares to ${exitWord}.`;
   } else if (Number(quantity) > lot.quantity + 1e-9) {
     problems.quantity = `This lot has ${lot.quantity} shares. Enter ${lot.quantity} or fewer.`;
   }
   if (!(isNumber(exitPrice) && Number(exitPrice) > 0)) {
-    problems.exitPrice = lot.side === 'short' ? 'Enter the buy-back price.' : 'Enter the sell price.';
+    problems.exitPrice = lot.side === 'short' ? 'Enter the buy price.' : 'Enter the sell price.';
   }
   if (!exitDate) problems.exitDate = 'Pick the date.';
   else if (exitDate < lot.entryDate) problems.exitDate = 'The date can’t be before the entry date.';

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CloseIcon } from './Icons.jsx';
 
-// The one side panel every action opens in: New trade, Sell / Buy back, Avg, Edit and
+// The one side panel every action opens in: New trade, Sell / Buy, Avg, Edit and
 // Invested. A modal <dialog>, so focus stays inside and Esc closes it; on phones the
 // styles turn it into a bottom sheet. With unsaved changes (`dirty`), closing asks first.
 // `actions` are the buttons after Cancel (`cancelLabel`); the form submits on Enter.

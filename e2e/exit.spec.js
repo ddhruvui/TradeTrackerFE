@@ -1,7 +1,7 @@
 import { NOON, TODAY, api, expect, openApp, position, test, toast } from './fixtures.js';
 
 async function openExit(page, symbol, side = 'buy') {
-  const verb = side === 'short' ? 'Buy back' : 'Sell';
+  const verb = side === 'short' ? 'Buy' : 'Sell';
   await position(page, symbol, side).getByRole('button', { name: `${verb} ${symbol}`, exact: true }).click();
   return page.getByRole('dialog', { name: `${verb} ${symbol}` });
 }
@@ -87,13 +87,13 @@ test('T38 buying back 10 of AMD’s 20 shares pays $8.83 (50% of $17.65): +$58.2
   await openApp(page);
   const dialog = await openExit(page, 'AMD', 'short');
   await expect(dialog.getByRole('radio', { name: /20 shares shorted at \$252\.10/ })).toBeChecked();
-  await dialog.getByLabel('Shares to buy back').fill('10');
-  await dialog.getByLabel('Buy-back price').fill('245.39');
+  await dialog.getByLabel('Shares to buy').fill('10');
+  await dialog.getByLabel('Buy price').fill('245.39');
   await expect(dialog.getByLabel('Margin charged now')).toHaveValue('8.83');
   await expect(dialog).toContainText('50% of $17.65 so far (10 of 20 shares)');
   await expect(dialog.locator('.result__value')).toHaveText('+$58.27');
-  await dialog.getByRole('button', { name: 'Buy back 10 AMD' }).click();
-  await expect(toast(page)).toContainText('Bought back 10 AMD: +$58.27 realized, 10 still open');
+  await dialog.getByRole('button', { name: 'Buy 10 AMD' }).click();
+  await expect(toast(page)).toContainText('Bought 10 AMD: +$58.27 realized, 10 still open');
 
   const amd = (await api.trades(request)).filter((t) => t.symbol === 'AMD' && t.entryDate === '2026-10-20');
   const today = amd.find((t) => t.exitDate === TODAY);

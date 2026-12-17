@@ -28,7 +28,7 @@ test('an exit can’t take more shares than the lot has, or go before the entry 
   });
   const ok = { quantity: '30', exitPrice: '191.96', exitDate: '2026-11-09', margin: '7.46' };
   assert.deepEqual(exitProblems(lot, ok, '2026-11-09'), {});
-  assert.equal(exitProblems({ ...lot, side: 'short' }, { ...ok, exitPrice: '' }, '2026-11-09').exitPrice, 'Enter the buy-back price.');
+  assert.equal(exitProblems({ ...lot, side: 'short' }, { ...ok, exitPrice: '' }, '2026-11-09').exitPrice, 'Enter the buy price.');
   assert.equal(exitProblems(lot, { ...ok, exitDate: '2026-11-10' }, '2026-11-09').exitDate, 'The date can’t be in the future.');
 });
 

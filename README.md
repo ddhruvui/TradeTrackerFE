@@ -1,6 +1,6 @@
 # Trade Tracker
 
-The React dashboard for Trade Tracker. It leads with realized profit for this week (Friday to Thursday), this month, this year and overall, then lists your open positions and closed trades on two tabs. Every action opens in one side panel (a bottom sheet on phones): **New trade** (the header button, or press **N**), **Sell** / **Buy back** on a position (fully or partly), **Edit** on a lot or a closed trade, and **Edit** next to the invested amount in the Realized profit heading. The term filter in the header narrows everything, and new trades start on the term you're viewing.
+The React dashboard for Trade Tracker. It leads with realized profit for this week (Friday to Thursday), this month, this year and overall, then lists your open positions and closed trades on two tabs. Every action opens in one side panel (a bottom sheet on phones): **New trade** (the header button, or press **N**), **Sell** / **Buy** on a position (fully or partly), **Edit** on a lot or a closed trade, and **Edit** next to the invested amount in the Realized profit heading. The term filter in the header narrows everything, and new trades start on the term you're viewing.
 
 It needs the API from [TradeTrackerBE](https://github.com/ddhruvui/TradeTrackerBE) running.
 

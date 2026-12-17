@@ -81,7 +81,7 @@ export function EditPanel({ trade, group, today, brokers, onSave, onDelete, onCl
   const marginValue = form.fixedMargin ? Number(form.margin || 0) : 0;
   const problems = newTradeProblems({ ...form, fixedMargin: form.fixedMargin });
   if (closed) {
-    if (!(Number(form.exitPrice) > 0)) problems.exitPrice = isShortSide ? 'Enter the buy-back price.' : 'Enter the sell price.';
+    if (!(Number(form.exitPrice) > 0)) problems.exitPrice = isShortSide ? 'Enter the buy price.' : 'Enter the sell price.';
     if (!form.exitDate) problems.exitDate = 'Pick the date.';
     else if (form.exitDate < form.entryDate) problems.exitDate = 'The date can’t be before the entry date.';
   }
@@ -345,9 +345,9 @@ export function EditPanel({ trade, group, today, brokers, onSave, onDelete, onCl
 
       {closed && (
         <fieldset className="panel-section">
-          <legend className="panel-section__title">{isShortSide ? 'Buy-back' : 'Sale'}</legend>
+          <legend className="panel-section__title">{isShortSide ? 'Buy' : 'Sale'}</legend>
           <div className="row-2">
-            <Field id="edit-exit-price" label={form.side === 'short' ? 'Buy-back price' : 'Sell price'} error={shown.exitPrice}>
+            <Field id="edit-exit-price" label={form.side === 'short' ? 'Buy price' : 'Sell price'} error={shown.exitPrice}>
               <MoneyInput
                 id="edit-exit-price"
                 inputRef={refs.exitPrice}
@@ -356,7 +356,7 @@ export function EditPanel({ trade, group, today, brokers, onSave, onDelete, onCl
                 invalid={Boolean(shown.exitPrice)}
               />
             </Field>
-            <Field id="edit-exit-date" label={form.side === 'short' ? 'Buy-back date' : 'Sell date'} error={shown.exitDate}>
+            <Field id="edit-exit-date" label={form.side === 'short' ? 'Buy date' : 'Sell date'} error={shown.exitDate}>
               <input
                 id="edit-exit-date"
                 ref={refs.exitDate}
