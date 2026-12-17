@@ -206,13 +206,26 @@ export default function App() {
     return trade;
   }
 
-  async function exitTrade(lot, exit) {
-    const { closed, remaining } = await api.exit(lot.id, exit);
+  // Exits one or more lots, one call each, oldest first. If one fails after others went
+  // through, the list reloads (so those drop out of the panel) and the error says so.
+  async function exitTrades(items) {
+    const done = [];
+    try {
+      for (const { lot, exit } of items) done.push(await api.exit(lot.id, exit));
+    } catch (err) {
+      if (!done.length) throw err;
+      await load();
+      throw new Error(`${done.length} of ${items.length} lots went through, then: ${err.message}`);
+    }
     closePanel();
     await load();
-    const verb = lot.side === 'short' ? 'Bought' : 'Sold';
+    const verb = items[0].lot.side === 'short' ? 'Bought' : 'Sold';
+    const { symbol } = done[0].closed;
+    const shares = Math.round(done.reduce((sum, r) => sum + r.closed.quantity, 0) * 1e6) / 1e6;
+    const pnl = done.reduce((sum, r) => sum + Math.round(r.closed.realizedPnl * 100), 0) / 100;
+    const remaining = done.length === 1 ? done[0].remaining : null;
     notify(
-      `${verb} ${qty(closed.quantity)} ${closed.symbol}: ${signedMoney(closed.realizedPnl)} realized` +
+      `${verb} ${qty(shares)} ${symbol}${done.length > 1 ? ` from ${done.length} lots` : ''}: ${signedMoney(pnl)} realized` +
         (remaining ? `, ${qty(remaining.quantity)} still open` : ''),
       { action: { label: 'View in Closed', onClick: () => setTab('closed') } },
     );
@@ -402,7 +415,7 @@ export default function App() {
               </span>
             )}
           </div>
-          <SummaryStrip summary={summary} today={today} failed={status === 'error'} closeAll={closeAll} />
+          <SummaryStrip summary={summary} today={today} failed={status === 'error'} closeAll={closeAll} allTerms={term === 'all'} />
         </section>
 
         <section className="board" aria-label="Trades">
@@ -491,7 +504,7 @@ export default function App() {
           today={today}
           invested={summary?.invested ?? 0}
           brokerNames={brokerNames}
-          onExit={exitTrade}
+          onExit={exitTrades}
           onEditLot={(lot) => setPanel({ type: 'edit', id: lot.id })}
           onClose={closePanel}
         />

@@ -12,14 +12,78 @@ const openLot = async (request, symbol, entryDate) =>
 test('T18 a position with two lots asks which one (oldest first); one lot goes straight on', async ({ page }) => {
   await openApp(page);
   let dialog = await openExit(page, 'NVDA');
-  await expect(dialog.getByRole('group', { name: 'Which lot' })).toBeVisible();
-  await expect(dialog.getByRole('radio', { name: /60 shares bought at \$186\.40/ })).toBeChecked();
+  await expect(dialog.getByRole('group', { name: 'Which lots' })).toBeVisible();
+  const first = dialog.getByRole('checkbox', { name: /60 shares bought at \$186\.40/ });
+  await expect(first).toBeChecked();
+  await expect(first).toBeDisabled(); // at least one lot stays picked
+  await expect(dialog.getByRole('checkbox', { name: /25 shares bought at \$191\.75/ })).not.toBeChecked();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 
   dialog = await openExit(page, 'PLTR');
-  await expect(dialog.getByRole('group', { name: 'Which lot' })).toHaveCount(0);
+  await expect(dialog.getByRole('group', { name: 'Which lots' })).toHaveCount(0);
   await expect(dialog.getByLabel('Shares to sell')).toHaveValue('40');
+});
+
+test('T18b selling two lots at once: shares and margin are fixed, each lot pays its own margin: +$306.28', async ({ page, request }) => {
+  await openApp(page);
+  const dialog = await openExit(page, 'NVDA');
+  await dialog.getByRole('checkbox', { name: /25 shares bought at \$191\.75/ }).check();
+  await expect(dialog.getByRole('checkbox', { name: /60 shares bought at \$186\.40/ })).toBeEnabled();
+  await expect(dialog.getByLabel('Shares to sell')).toHaveValue('85');
+  await expect(dialog.getByLabel('Shares to sell')).toHaveAttribute('readonly', '');
+  await expect(dialog.getByRole('button', { name: 'Half' })).toHaveCount(0);
+  await expect(dialog.getByLabel('Margin charged now')).toHaveValue('18.12'); // $14.92 + $3.20
+  await expect(dialog.getByLabel('Margin charged now')).toHaveAttribute('readonly', '');
+  const byLot = dialog.getByRole('region', { name: 'Margin by lot' });
+  await expect(byLot).toContainText('$14.92');
+  await expect(byLot).toContainText('$3.20');
+  await expect(dialog.getByLabel('Sell date')).toHaveAttribute('min', '2026-11-06');
+  await dialog.getByLabel('Sell price').fill('191.79');
+  await expect(dialog.locator('.result__value')).toHaveText('+$306.28');
+  await dialog.getByRole('button', { name: 'Sell 85 NVDA from 2 lots' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(toast(page)).toContainText('Sold 85 NVDA from 2 lots: +$306.28 realized');
+
+  const nvda = (await api.trades(request)).filter((t) => t.symbol === 'NVDA' && t.exitDate === TODAY);
+  const byDate = Object.fromEntries(nvda.map((t) => [t.entryDate, [t.quantity, t.margin, t.realizedPnl]]));
+  expect(byDate).toEqual({ '2026-11-02': [60, 14.92, 308.48], '2026-11-06': [25, 3.2, -2.2] });
+  await expect(position(page, 'NVDA')).toHaveCount(0);
+});
+
+test('T18c unticking back to one lot makes shares and margin editable again', async ({ page }) => {
+  await openApp(page);
+  const dialog = await openExit(page, 'NVDA');
+  const second = dialog.getByRole('checkbox', { name: /25 shares bought at \$191\.75/ });
+  await second.check();
+  await second.uncheck();
+  await expect(dialog.getByLabel('Shares to sell')).toHaveValue('60');
+  await expect(dialog.getByLabel('Shares to sell')).not.toHaveAttribute('readonly', '');
+  await expect(dialog.getByLabel('Margin charged now')).not.toHaveAttribute('readonly', '');
+  await dialog.getByLabel('Margin charged now').fill('10');
+  await expect(dialog).toContainText('Your amount (auto: $14.92)');
+});
+
+test('T18d Mark all picks every lot; unmarking keeps only the oldest', async ({ page }) => {
+  await openApp(page);
+  const dialog = await openExit(page, 'NVDA');
+  const markAll = dialog.getByRole('checkbox', { name: 'Mark all 2 lots' });
+  const first = dialog.getByRole('checkbox', { name: /60 shares bought at \$186\.40/ });
+  const second = dialog.getByRole('checkbox', { name: /25 shares bought at \$191\.75/ });
+  await expect(markAll).not.toBeChecked();
+  await markAll.check();
+  await expect(first).toBeChecked();
+  await expect(second).toBeChecked();
+  await expect(dialog.getByLabel('Shares to sell')).toHaveValue('85');
+  await expect(dialog.getByLabel('Margin charged now')).toHaveValue('18.12');
+  await second.uncheck();
+  await expect(markAll).not.toBeChecked();
+  await second.check();
+  await expect(markAll).toBeChecked();
+  await markAll.uncheck();
+  await expect(first).toBeChecked();
+  await expect(second).not.toBeChecked();
+  await expect(dialog.getByLabel('Shares to sell')).toHaveValue('60');
 });
 
 test('T20 selling the whole lot charges all its margin: +$308.48', async ({ page, request }) => {
@@ -86,7 +150,7 @@ test('T23 the date starts on today, between the entry date and today', async ({ 
 test('T38 buying back 10 of AMD’s 20 shares pays $8.83 (50% of $17.65): +$58.27', async ({ page, request }) => {
   await openApp(page);
   const dialog = await openExit(page, 'AMD', 'short');
-  await expect(dialog.getByRole('radio', { name: /20 shares shorted at \$252\.10/ })).toBeChecked();
+  await expect(dialog.getByRole('checkbox', { name: /20 shares shorted at \$252\.10/ })).toBeChecked();
   await dialog.getByLabel('Shares to buy').fill('10');
   await dialog.getByLabel('Buy price').fill('245.39');
   await expect(dialog.getByLabel('Margin charged now')).toHaveValue('8.83');
