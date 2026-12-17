@@ -87,3 +87,14 @@ test('T01b if closed today shows the money in open positions against invested', 
   await expect(exposure).toHaveText('($40,483 · 2.02×)');
   await expect(card).toContainText('Invest $10,483 less to get to 1.5×');
 });
+
+test('T01c how much more to invest shows only under All terms', async ({ page }) => {
+  await openApp(page);
+  const card = stat(page, 'If closed today');
+  await expect(card).toContainText('Invest $9,517 more to reach 1.25×');
+  await choose(terms(page), 'Short term');
+  await expect(card.locator('.stat__foot .num').first()).toHaveClass(/tone-loss/);
+  await expect(card).not.toContainText('Invest ');
+  await choose(terms(page), 'All');
+  await expect(card).toContainText('Invest $9,517 more to reach 1.25×');
+});

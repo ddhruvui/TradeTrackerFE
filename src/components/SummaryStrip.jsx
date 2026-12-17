@@ -26,8 +26,9 @@ function positions(n) {
 // `closeAll` is { pnl, priced, unpriced } from closeAllToday plus `open` (shares × avg
 // entry over every open position, from openInvested); with it, the overall realized
 // profit plus this, and the money in open positions against the amount invested, which
-// should be 1.25× to 1.5× (red outside it, with how much more or less to put in).
-function CloseAllCard({ closeAll, summary, failed, ready }) {
+// should be 1.25× to 1.5× (red outside it). How much more or less to put in shows only
+// with `allTerms`: the invested amount covers every term, so one term can't reach it.
+function CloseAllCard({ closeAll, summary, failed, ready, allTerms }) {
   const { pnl, priced, unpriced, open = 0 } = closeAll;
   const exposure = investedRatio(open, summary?.invested);
   const [low, high] = INVESTED_RANGE;
@@ -73,7 +74,7 @@ function CloseAllCard({ closeAll, summary, failed, ready }) {
             )}
             {unpriced > 0 && ` · ${unpriced} without a last price`}
           </p>
-          {exposure && !exposure.inRange && (
+          {allTerms && exposure && !exposure.inRange && (
             <p className="stat__foot">
               <span className="tone-loss">
                 {exposure.adjust > 0
@@ -96,7 +97,7 @@ function CloseAllCard({ closeAll, summary, failed, ready }) {
 // The four realized-profit totals worked out by the backend (/api/summary), each also
 // as a share of the amount invested, after a card for closing everything today.
 // `summary` is null until the first load finishes; `failed` means it couldn't load.
-export function SummaryStrip({ summary, today, failed, closeAll }) {
+export function SummaryStrip({ summary, today, failed, closeAll, allTerms = true }) {
   const periods = [
     {
       key: 'week',
@@ -113,7 +114,7 @@ export function SummaryStrip({ summary, today, failed, closeAll }) {
   ];
   return (
     <div className="summary">
-      <CloseAllCard closeAll={closeAll} summary={summary} failed={failed} ready={Boolean(summary)} />
+      <CloseAllCard closeAll={closeAll} summary={summary} failed={failed} ready={Boolean(summary)} allTerms={allTerms} />
       {periods.map(({ key, label, range }) => {
         const period = summary?.[key];
         return (
